@@ -1,0 +1,15 @@
+[package]
+name = "snip36-prover-core"
+description = "In-process SNIP-36 recursive prover for phones: proves a Cairo PIE, verifies, reports memory"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+privacy-prove.workspace = true
+privacy-circuit-verify.workspace = true
+cairo-vm.workspace = true
+starknet-types-core.workspace = true
+rayon.workspace = true
+thiserror.workspace = true
