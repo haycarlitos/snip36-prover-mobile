@@ -1,0 +1,4 @@
+  level: 74
+  temperature: 295
+SM-S928B
+17

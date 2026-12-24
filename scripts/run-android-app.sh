@@ -52,7 +52,9 @@ if [ -n "${SNIP36_PIE:-}" ]; then
   adb push "$SNIP36_PIE" "$DEVDIR/$FIXTURE" >/dev/null
   echo "pushed $(basename "$SNIP36_PIE") as $FIXTURE"
 fi
-adb shell "dumpsys battery | grep -m1 ' level'; dumpsys battery | grep -m1 ' temperature'; getprop ro.product.model; getprop ro.build.version.release" > "$OUT/device.txt"
+adb shell "dumpsys battery | grep -m1 ' level'; dumpsys battery | grep -m1 ' temperature'; dumpsys power | grep -m1 'mWakefulness='; getprop ro.product.model; getprop ro.build.version.release" > "$OUT/device.txt"
+# A locked phone (Doze) caps the CPU clocks and proves about 1.6x slower (results/README.md).
+grep -q 'mWakefulness=Awake' "$OUT/device.txt" || echo "warning: the screen is off or the phone is dozing ($(grep -o 'mWakefulness=[A-Za-z]*' "$OUT/device.txt")); unlock it for a comparable time" >&2
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" --ez autostart true --ei threads "$THREADS" --ez exact "$EXACT" --es variant "$VARIANT" --es fixture "$FIXTURE" >/dev/null
 echo "proof started in app ($THREADS threads, exact $EXACT, $FIXTURE); waiting for result"

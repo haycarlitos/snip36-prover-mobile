@@ -11,6 +11,7 @@
 #   first, so any PIE (a prove_jwt one, say) is measured without rebuilding the app. For a PIE
 #   that is not the stock transfer fixture, compare proofSha256 in result.json with the sha256 of
 #   the proof made elsewhere from the same PIE; stock_hash is NO by design.
+# device.txt drops the identifiers that name this particular device (serial, UDID, ECID, name): results are committed.
 # Needs: the app installed on the device (xcodebuild + devicectl install, see ios/README.md) and
 # SNIP36_IOS_DEVICE set to the device UDID (default: the first device devicectl lists).
 set -euo pipefail
@@ -65,7 +66,7 @@ for _ in $(seq 1 $(( ${SNIP36_TIMEOUT_S:-600} / 5 ))); do
   fi
   if [ "$misses" -ge 2 ]; then
     echo "$NAME: the app died after $(( $(date +%s) - start )) s with no result (Jetsam?)" | tee "$OUT/raw/died.txt"
-    xcrun devicectl device info details --device "$DEV" 2>/dev/null > "$OUT/device.txt" || true
+    xcrun devicectl device info details --device "$DEV" 2>/dev/null | grep -vE "^\s*• (Identifier|ECID|Serial Number|UDID|Device Name|Tunnel IP Address|Screen Viewing URL|Secure Element ID):" > "$OUT/device.txt" || true
     # The app rewrites Documents/progress.json every second: its last state before the kill.
     if [ -f "$TMP/after/progress.json" ]; then
       cp "$TMP/after/progress.json" "$OUT/progress.json"
@@ -81,7 +82,7 @@ PY
   fi
 done
 [ -f "$OUT/result.json" ] || { echo "$NAME: timed out waiting for the result" >&2; exit 3; }
-xcrun devicectl device info details --device "$DEV" 2>/dev/null > "$OUT/device.txt" || true
+xcrun devicectl device info details --device "$DEV" 2>/dev/null | grep -vE "^\s*• (Identifier|ECID|Serial Number|UDID|Device Name|Tunnel IP Address|Screen Viewing URL|Secure Element ID):" > "$OUT/device.txt" || true
 python3 -I - "$OUT/result.json" "$NAME" "$ROOT/pins.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))

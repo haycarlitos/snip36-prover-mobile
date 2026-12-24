@@ -275,3 +275,30 @@ Findings:
   pool. Part of it is accounting (phys_footprint counts compressed and IOKit-mapped pages that
   VmHWM does not), part is that the Swift app, Metal/UIKit and the bindings sit in the same
   process. Not investigated further: it fits.
+
+## Profile `panic = "unwind"` and the runtime pool switch (all three devices, 2026-12-24)
+
+The review of PR 2 moved the phone profile from `panic = "abort"` to `unwind` (a prover panic
+comes back as `ProverError::Panicked` instead of killing the host app) and replaced the
+`STWO_EXACT_POOL` environment variable with `stwo::prover::mempool::set_exact_pool(bool)`, set per
+proof. Same libraries rebuilt, same apps, same fixture; all finished proofs are the stock bytes.
+
+| device | setting | abort (earlier runs) | unwind |
+|---|---|---|---|
+| iPad Air 5, app | all cores, exact pool | 20.4 to 23.1 s, 3.59 to 3.71 GB | 21.8 s and 21.4 s, 3.67 and 3.61 GB |
+| Galaxy S24 Ultra, app, screen on | all cores, exact pool | 36.3 to 37.8 s, 2.88 GB | 38.1 s and 38.7 s, 2.88 and 2.89 GB |
+| iPhone 12, app | 1 thread, exact pool | killed at 41 s, peak 2.11 GB | killed at 47 s, peak 2.14 GB |
+
+Unwinding costs nothing measurable on the iPad and about 1.5 s (4%) on the Galaxy, inside the
+spread of the earlier runs; memory is unchanged. The iPhone 12 dies the same way.
+
+Two Galaxy runs before these (`Tall-exact-unwind` and `-2`: 59.9 s and 68.5 s, same 2.88 GB) were
+taken with the phone locked and the screen off. `adb shell dumpsys power` said `Dozing`, the app's
+`oom_adj` was 50 instead of 0 (not the foreground app) and `scaling_max_freq` was capped at
+2.55 GHz on the prime core (3.40 GHz awake) and about 75% on the others. The morning's
+"PIE from outside the app" run (60.7 s) had the same cause. This is the same Doze effect measured
+from `adb shell` on 2026-12-23 (54 to 59 s), now seen inside an app: a proof started from a
+locked phone takes 1.6 times longer, so a host that proves in the background should expect it,
+and the Android script now records `mWakefulness` in `device.txt` and warns when it is not
+`Awake`.
+
