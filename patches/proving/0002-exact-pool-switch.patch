@@ -26,10 +26,11 @@ diff --git a/crates/stwo/src/prover/mempool.rs b/crates/stwo/src/prover/mempool.
          let mut buffer = Col::<B, BaseField>::zeros(1 << capacity_log_size);
          if capacity_log_size > log_size && !buffer.truncate(1 << log_size) {
              buffer = Col::<B, BaseField>::zeros(1 << log_size);
-@@ -164,3 +169,17 @@
+@@ -163,3 +168,18 @@
+         pool.give_back(17, Col::<SimdBackend, BaseField>::zeros(16));
      }
  }
- 
++
 +/// Whether [`BaseColumnPool`] allocates exact sizes (true) or reserves room for the next size
 +/// (false, the default). Read on every allocation, so a host can set it per proof.
 +static EXACT_POOL: AtomicBool = AtomicBool::new(false);
