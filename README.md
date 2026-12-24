@@ -1,73 +1,150 @@
 # snip36-prover-mobile
 
-The SNIP-36 recursive prover (Stwo, StarkWare's `privacy-prove` crate) built as an in-process
-library for phones: `aarch64-linux-android` and `aarch64-apple-ios`. No child processes, no Python,
-no network. The host application owns every secret; this library proves a Cairo PIE and returns the
-proof bytes and the output preimage.
+The SNIP-36 recursive prover (Stwo, StarkWare's `privacy-prove` crate) as an in-process library
+for phones, with UniFFI bindings for Kotlin and Swift. It proves a Cairo PIE on
+`aarch64-linux-android` and `aarch64-apple-ios` and returns the proof bytes and the output
+preimage. No child processes, no Python, no network. The proofs are byte-identical to the stock
+StarkWare prover's, so nothing downstream (relay, verifier, contracts) has to change.
 
-Status: measurement spike for starknet-innovation/kamui#44 (step 3) plus the first cut of the
-library crate. Nothing here is reviewed or audited.
+The host application owns every secret. This library never sees a JWT, a pepper or a key; it is
+handed a PIE and gives back a proof.
 
-## Results so far (details in `results/README.md`)
+## Who it is for
 
-Galaxy S24 Ultra (12 GB, Android 17), native binary, STRK20 transfer fixture: proof in 44 to 49 s
-with the screen on (60 s in Doze), byte-identical to the stock StarkWare prover and verified on the
-device. Resident peak 3.66 GB with the stock column pool, **2.75 GB with the exact-size pool**
-(`patches/proving/0002`). The library crate reproduces the stock hash on the Mac and on the phone.
-Inside a real app process (Compose app with a foreground service, UniFFI Kotlin bindings) the
-exact pool holds at 2.88 GB while the stock pool climbs to 4.2 to 4.5 GB; 36 to 38 s charging,
-44 to 49 s on battery.
+Any Starknet wallet that makes SNIP-36 proofs and wants to make them on the user's phone instead of
+on a computer or a remote prover:
 
-iPad Air 5 (M1, 8 GB, iPadOS 26.5), SwiftUI app with the UniFFI Swift bindings, signed with a free
-Personal Team: **proof in 21 to 26 s with all cores, footprint peak 3.5 to 3.8 GB**, byte-identical
-and verified on the device. The per-app limit is 5.36 GB by default and 8.58 GB with the
-`increased-memory-limit` entitlement, which the free team is granted. On iOS the exact pool
-changes little (3.5 to 3.7 against 3.7 to 3.8 GB); the thread count is the memory lever: 2 threads
-3.35 GB in 47 s, 1 thread 2.97 GB in 84 s. The iPhone 15 (6 GB) is still to be measured.
+- [Kamui](https://github.com/starknet-innovation/kamui): creating an account or adding a phone
+  through Google needs the `prove_jwt` proof, which today only a desktop browser can make
+  ([kamui#44](https://github.com/starknet-innovation/kamui/issues/44)). This repository is step 3
+  of that issue.
+- Bramble and other wallets that do STRK20 privacy transfers and currently prove remotely.
+- Chipi's private mode (STRK20).
+
+## Status
+
+A measurement spike that grew a library. Measured on real devices (below); not reviewed, not
+audited, API not frozen. Treat `0.1.0` as the version of a prototype. What is missing before
+anyone ships it is listed under [Roadmap](#roadmap).
+
+## Results
+
+Public STRK20 transfer fixture, same recursive circuit as the login proof, proving revision
+`9ec459a7` (SHARP 8.0.2 RC1, the circuit Sepolia and mainnet accept since 2026-12-22/23) plus the
+low-memory V2 patch. Every finished proof hashes to the stock value and verifies on the device.
+Details and every result file: [`results/README.md`](results/README.md).
+
+| Device | How | Prove | Peak memory | Per-app limit | Killed? |
+|---|---|---|---|---|---|
+| Pixel 7a, 8 GB (Kamui's step 1b, for comparison) | Chrome, Wasm, prover v1.1.2 | 451 s | 3.69 GB | | no |
+| Galaxy S24 Ultra, 12 GB, Android 17 | Compose app, foreground service | 36 to 38 s charging, 44 to 49 s on battery | 2.88 GB resident (exact pool), 4.2 to 4.5 GB (stock pool) | no low-memory callback | no |
+| iPad Air 5 (M1), 8 GB, iPadOS 26.5 | SwiftUI app, free Personal Team | 21 to 26 s all cores, 47 s at 2 threads, 84 s at 1 | 3.5 to 3.8 GB footprint; 3.35 GB at 2 threads, 2.97 GB at 1 | 5.36 GB default, 8.58 GB with `increased-memory-limit` | no |
+| iPhone 12 (A14), 4 GB, iOS 26.2 | same app, 1 thread | killed at 41 s | 2.1 GB before the kill | 2.19 GB default, 2.46 GB with the entitlement | yes, Jetsam `per-process-limit` |
+| Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |
+
+What the numbers say:
+
+- Native is 10 to 20 times faster than the browser on the same class of phone, and it runs on iOS,
+  where the browser path cannot (Safari has no memory64).
+- Memory is the constraint and it is the per-app limit, not the device. Android fits an 8 GB
+  phone with the exact-size pool. iOS fits an 8 GB iPad with room; a 4 GB iPhone cannot hold the
+  proof even at one thread. A 6 GB iPhone is the floor to measure next.
+- Fewer threads is the one memory lever on iOS (2.97 GB at 1 thread against 3.5 to 3.8 GB with
+  all cores); the exact-size pool is the lever on Android (2.88 against 4.2 to 4.5 GB).
+- Heat did not bite within five back-to-back proofs on the iPad (`nominal` throughout, 19% creep).
+
+## How the proofs stay byte-identical
+
+- [`pins.json`](pins.json) names the exact `starkware-libs/proving` revision, the toolchain, the
+  SHA-256 of the low-memory V2 patch from `snip-36-prover-backend`, and the stock proof hashes
+  the phone builds must reproduce. `scripts/prepare-sources.sh` refuses a patch whose hash differs.
+- [`patches/proving/`](patches/proving/README.md) holds the two patches of this repository on top
+  of that: `madvise` and `malloc_trim` compiled for `target_os = "android"` (the backend's patch
+  only covered `linux`), and an exact-size column pool behind an environment variable. Neither
+  changes a proof byte; the browser prover shipped the same pool change as v2.0.1
+  (snip-36-prover-wasm#48).
+- Every run in `results/` records the proof's SHA-256 next to the stock one.
+
+## Quickstart
+
+Needs git, python3 and rustup; the scripts install the pinned nightly (`rust-toolchain.toml`).
+
+```sh
+# 1. The prover sources at the pin, patched (build/proving)
+scripts/prepare-sources.sh
+
+# 2. Prove a public fixture on this machine with the library API and compare with pins.json
+#    (fixtures: snip-36-prover-backend, vendor/low-memory-prover/check/fixtures)
+cargo run --release -p snip36-prover-core --example prove_fixture -- /path/to/strk20-transfer.pie.zip
+
+# 3. Android: libsnip36_prover.so (arm64-v8a, 16 KB pages) and the Kotlin bindings in out/android
+#    Needs cargo-ndk 4.x and ANDROID_NDK_HOME
+scripts/build-android-lib.sh
+
+# 4. iOS: Snip36ProverFFI.xcframework and the Swift bindings in out/ios
+#    Needs a full Xcode
+scripts/build-ios-lib.sh
+
+# 5. The bindings end to end on the Mac, without a device (JVM with JNA; swiftc)
+scripts/smoke-kotlin.sh /path/to/strk20-transfer.pie.zip <stock sha256 from pins.json>
+scripts/smoke-swift.sh  /path/to/strk20-transfer.pie.zip <stock sha256 from pins.json>
+```
+
+Measuring on a phone: [`android/README.md`](android/README.md) and
+[`ios/README.md`](ios/README.md) build the two measurement apps; `scripts/run-android-app.sh` and
+`scripts/run-ios-app.sh` install them, start a proof with the thread count and pool as arguments,
+and pull `result.json` into `results/NAME/`. `SNIP36_PIE=/path/to/some.pie.zip` pushes any PIE to
+the device and proves that instead of the bundled fixture ([`docs/prove-jwt-pie.md`](docs/prove-jwt-pie.md)).
+
+## API
+
+Rust (`crates/snip36-prover-core`):
+
+```rust
+let _pre = snip36_prover_core::prepare()?;                // circuit precomputes, once per process (prove_pie also does this on first use)
+let r = snip36_prover_core::prove_pie(&pie_zip, &ProveOptions { threads: Some(2), exact_pool: true, ..Default::default() })?;
+snip36_prover_core::verify(&r.proof, &r.output_preimage)?;
+r.header();                                               // the 35-byte circuit header the relay matches
+```
+
+Kotlin (`org.snip36.prover`) and Swift (`Snip36Prover`), generated by UniFFI from
+`crates/snip36-prover-ffi`: `prepare()`, `provePie(pieZip, options)`, `verify(proof, outputPreimage)`,
+`header(proof)`, `headerLen()`, `peakRssBytes()`, `availableMemoryBytes()` (iOS:
+`os_proc_available_memory`), `version()`. The proof runs on its own thread with a 64 MiB stack;
+never call it from the main thread.
 
 ## Layout
 
-- `crates/snip36-prover-core`: the library. `prepare()`, `prove_pie(pie_zip, &ProveOptions)`,
-  `verify(proof, output_preimage)`, `ProofResult::header()` (the 35-byte circuit header the relay
-  matches). Proves on its own thread with a 64 MiB stack; exact-size pool on by default.
-  `examples/prove_fixture.rs` proves a PIE and prints the proof hash.
-- `crates/snip36-prover-ffi`: the UniFFI surface (`uniffi` 0.31.2, the version Bramble's mobile
-  apps carry). Kotlin package `org.snip36.prover`, Swift module `Snip36Prover`: `prepare()`,
-  `provePie(pieZip, options)`, `verify(proof, outputPreimage)`, `header(proof)`, `headerLen()`,
-  `peakRssBytes()`, `availableMemoryBytes()` (iOS: `os_proc_available_memory`), `version()`.
-  Builds as cdylib (Android, JNA) and staticlib (iOS XCFramework).
-- `scripts/build-android-lib.sh`: `out/android/jniLibs/<abi>/libsnip36_prover.so` plus the Kotlin
-  bindings, with the 16 KB page alignment and `uniffi_*` symbol checks. `scripts/build-ios-lib.sh`:
-  `out/ios/Snip36ProverFFI.xcframework` plus the Swift bindings (needs a full Xcode).
-- `scripts/smoke-kotlin.sh`, `scripts/smoke-swift.sh`: prove the fixture through the generated
-  bindings on the Mac (JVM with JNA; swiftc from Xcode) and compare the proof hash with
-  `pins.json`. `tests/kotlin/Smoke.kt`, `tests/swift/main.swift`. Both pass with the stock hash
-  (Kotlin 12.8 s, Swift 13.1 s on the M3 Pro).
-- `scripts/run-android-app.sh`, `scripts/run-ios-app.sh`: launch the measurement apps on a connected
-  phone from the Mac with threads and pool as arguments, pull `result.json` into `results/NAME/`.
-  With `SNIP36_PIE=/path/to/some.pie.zip` they push that PIE to the device and the app proves it
-  instead of the bundled fixture (`docs/prove-jwt-pie.md`); validated on both phones with the
-  transfer fixture pushed under another name (`*-app-transfer-external-pie` in `results/`).
-- `scripts/android-load-check.sh`: pushes the `.so` to the connected device and loads it from a
-  plain C process through the UniFFI C ABI (`tests/android/load_check.c`). Passes on the Galaxy.
-- `ios/ProverSpike`: the iOS measurement app (SwiftUI, XcodeGen spec), measured on the iPad Air 5 and the iPhone 12 (killed there); see `ios/README.md`.
-- `android/ProverSpike`: the Android measurement app (Compose, foreground service), see
-  `android/README.md`; `scripts/run-android-app.sh` installs it, starts a proof and pulls the result.
-- `patches/proving/`: our patches on top of the backend's low-memory patch, with the measurements
-  that justify each (`README.md` there).
-- `build-bin/`: the binaries measured in `results/` (not committed).
-- `tools/memhog`: a touched-memory hog for pressure runs.
-- `pins.json`: the exact `starkware-libs/proving` revision, the byte-identical low-memory patch from
-  `snip-36-prover-backend`, and the stock proof hashes the phone builds must reproduce.
-- `spike/spike_phone.rs`: the measurement binary (precomputes, prove, verify) with a counting
-  allocator, RSS sampling and a large-stack proving thread.
-- `scripts/prepare-sources.sh`: clones proving at the pin, applies the patch, adds the spike.
-- `scripts/build-android.sh`, `scripts/run-android-spike.sh`: cross-build with cargo-ndk and run
-  from `adb shell` in `/data/local/tmp`, sampling the phone's memory and thermal state.
-- `results/`: one directory per run with `result.json`, the log and the system samples.
+| Path | What |
+|---|---|
+| `crates/snip36-prover-core` | the library; `examples/prove_fixture.rs` |
+| `crates/snip36-prover-ffi` | the UniFFI surface (cdylib for Android, staticlib for iOS) and the `uniffi-bindgen` binary |
+| `scripts/` | source preparation, Android and iOS library builds, JVM and Swift smoke tests, app runners, the `adb shell` spike |
+| `android/ProverSpike`, `ios/ProverSpike` | the measurement apps (Compose with a foreground service; SwiftUI with per-second `progress.json`) |
+| `spike/spike_phone.rs` | the measurement binary: counting allocator, RSS sampling, large-stack proving thread |
+| `patches/proving/` | the two patches and the measurements that justify them |
+| `tests/` | Kotlin and Swift smoke tests, the Android C load check |
+| `tools/memhog` | a touched-memory hog for pressure runs |
+| `docs/` | the measurement protocol, the kamui#44 write-up, the `prove_jwt` PIE route |
+| `results/` | one directory per run: `result.json`, logs, system samples |
 
-## Why a PIE and not the transaction
+## Roadmap
 
-The spike measures the prover alone. The virtual OS executor (the part that turns a transaction into
-a PIE) is a later phase: the browser prover already carries an in-process port of it
-(`snip-36-prover-wasm/patches/executor/crates/browser_virtual_os`).
+- The real `prove_jwt` PIE on the phones (kamui#212 adds the export; the apps already take a
+  pushed PIE).
+- A 6 GB and an 8 GB iPhone.
+- CI: build for both targets on every push and gate on the stock proof hash, as
+  `starknet-innovation/proving`'s release gate does.
+- Prebuilt artifacts per release (`.so`, XCFramework, bindings) once the API is frozen.
+- The virtual OS executor in process, so a host can go from transaction to PIE on the phone too
+  (the browser prover already carries a port: `snip-36-prover-wasm`, `browser_virtual_os`).
+- Where the repository should live: here for now, `starknet-innovation` if the Foundation wants it.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). This code is not audited; please report anything that
+could make a proof wrong or leak a host's data as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache-2.0, like the Kamui and snip-36-prover repositories.

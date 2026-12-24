@@ -2,9 +2,9 @@
 
 Draft of the write-up for starknet-innovation/kamui#44 ("Spike: prove the login on a phone with
 the native Rust SNIP-36 prover"), step 3. Numbers from `../results/README.md`; everything below is
-reproducible with the scripts in this repository. Status 2026-12-23: Android and iPad measured
-with the public STRK20 transfer fixture; the iPhone 15 (6 GB) and the real `prove_jwt` PIE are
-still pending.
+reproducible with the scripts in this repository. Status 2026-12-24: Galaxy, iPad and
+iPhone 12 measured with the public STRK20 transfer fixture; a 6 GB iPhone and the real `prove_jwt`
+PIE are still pending.
 
 ## Setup
 
