@@ -27,7 +27,7 @@ Two ways to run it:
   variables for a day: sign in at sepolia.kamui.page with "Measure with Google" from desktop
   Chrome, with an account that already exists there. This is the simple way.
 - **On a local keychain** (`bun run server.ts` with `KAMUI_MEASURE_PROOF=1 KAMUI_EXPORT_PIE=1`,
-  CHAIN_ID SN_SEPOLIA, `KEYCHAIN_PROVER=v2.0.0`, `PEPPER_URL=https://pepper-sepolia.kamui.page`
+  CHAIN_ID SN_SEPOLIA, `KEYCHAIN_PROVER=v2.0.1` (what sepolia.kamui.page serves since kamui#201; same circuit, header and PIE as v2.0.0), `PEPPER_URL=https://pepper-sepolia.kamui.page`
   and the public Google client id from sepolia.kamui.page/config.json). Two things outside this
   repo have to allow it, checked on 2026-12-23: the Sepolia pepper service answers
   `ORIGIN_NOT_ALLOWED` to `http://localhost:5173`, and whether the Google client accepts
