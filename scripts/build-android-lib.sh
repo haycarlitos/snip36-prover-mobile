@@ -13,7 +13,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/out/android"
 TOOLCHAIN="$(python3 -c "import json; print(json.load(open('$ROOT/pins.json'))['proving']['toolchain'])")"
-export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-/opt/homebrew/share/android-ndk}"
+# Homebrew's cask locally; GitHub's Ubuntu runners export ANDROID_NDK_LATEST_HOME instead.
+export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-/opt/homebrew/share/android-ndk}}"
+[ -d "$ANDROID_NDK_HOME" ] || { echo "no NDK at $ANDROID_NDK_HOME: set ANDROID_NDK_HOME" >&2; exit 1; }
 read -r -a ABIS <<<"${SNIP36_ANDROID_ABIS:-arm64-v8a}"
 
 command -v cargo-ndk >/dev/null || { echo "cargo-ndk is required: cargo install cargo-ndk --version 4.1.2 --locked" >&2; exit 1; }

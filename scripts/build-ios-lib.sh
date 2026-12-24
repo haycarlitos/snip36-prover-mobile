@@ -16,7 +16,8 @@ OUT="$ROOT/out/ios"
 TOOLCHAIN="$(python3 -c "import json; print(json.load(open('$ROOT/pins.json'))['proving']['toolchain'])")"
 read -r -a TARGETS <<<"${SNIP36_IOS_TARGETS:-aarch64-apple-ios aarch64-apple-ios-sim}"
 
-if ! xcode-select -p 2>/dev/null | grep -q 'Xcode.app'; then
+# A full Xcode: /Applications/Xcode.app locally, /Applications/Xcode_<version>.app on GitHub's runners.
+if ! xcode-select -p 2>/dev/null | grep -qE 'Xcode[^/]*\.app'; then
   echo "a full Xcode is required (xcode-select -p points at $(xcode-select -p 2>/dev/null || echo nothing))." >&2
   echo "The Command Line Tools alone have no iOS SDK and no xcodebuild -create-xcframework." >&2
   exit 1
