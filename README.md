@@ -1,6 +1,7 @@
 # snip36-prover-mobile
 
 [![CI](https://github.com/haycarlitos/snip36-prover-mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/haycarlitos/snip36-prover-mobile/actions/workflows/ci.yml)
+
 The SNIP-36 recursive prover (Stwo, StarkWare's `privacy-prove` crate) as an in-process library
 for phones, with UniFFI bindings for Kotlin and Swift. It proves a Cairo PIE on
 `aarch64-linux-android` and `aarch64-apple-ios` and returns the proof bytes and the output
