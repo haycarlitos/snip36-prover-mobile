@@ -1,0 +1,14 @@
+{
+  "availableAtStart" : 2189621632,
+  "availableNow" : 420799040,
+  "elapsedMs" : 40001,
+  "exactPool" : true,
+  "fixture" : "strk20-transfer",
+  "footprintNow" : 1779113408,
+  "footprintPeak" : 2158680192,
+  "physicalMemory" : 3864117248,
+  "pieSource" : "bundle",
+  "samples" : 40,
+  "thermal" : "nominal",
+  "threads" : 1
+}

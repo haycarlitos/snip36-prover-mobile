@@ -1,0 +1,4 @@
+  level: 53
+  temperature: 370
+SM-S928B
+17

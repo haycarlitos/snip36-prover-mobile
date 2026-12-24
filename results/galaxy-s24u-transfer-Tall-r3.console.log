@@ -1,0 +1,114 @@
+/Users/carloscastillo/dev/snip36-prover-mobile/build-bin/spike_phone-android-base-v0: 1 file pushed, 0 skipped. 52.4 MB/s (60615248 bytes in 1.104s)
+/Users/carloscastillo/dev/snip36-deps/backend/vendor/low-memory-prover/check/fixtures/strk20-transfer.pie.zip: 1 file pushed, 0 skipped. 22.7 MB/s (1840357 bytes in 0.077s)
+/Users/carloscastillo/dev/snip36-prover-mobile/results/expected/strk20-transfer.output_preimage.json: 1 file pushed, 0 skipped. 0.4 MB/s (360 bytes in 0.001s)
+model: SM-S928B
+android: 17 (SDK 37)
+soc: SM8650 qcom
+memtotal_kb: 11350576
+memavailable_kb_start: 5804332
+page_size: 4096
+cores: 0-7
+battery_temp_start:   temperature: 319
+started: 2026-12-23T06:53:15Z
+binary: /Users/carloscastillo/dev/snip36-prover-mobile/build-bin/spike_phone-android-base-v0
+env: SPIKE_THREADS=  taskset=
+SAMPLE t=1ms rss=3MB hwm=3MB heap_live=0MB heap_peak=0MB mem_available=5666MB
+[2m   0.039445000s[0m [32m INFO[0m [1mprepare_privacy_recursiveprover_precomputes[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Prepare the twiddles
+[2m   0.127578021s[0m [32m INFO[0m [1mprepare_privacy_recursiveprover_precomputes[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Prepare the cairo prover preprocessed trace and tree
+STEP precomputes_ms=164 heap_peak=48MB
+PIE steps=294915
+[2m   0.259683229s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Run privacy bootloader and get the prover input and output preimage
+[2m   0.262894896s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Running the program
+[2m   0.262971875s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::cairo_run[0m[2m:[0m Initializing Cairo runner. [3mlayout[0m[2m=[0mstwo_no_ecop [3mproof_mode[0m[2m=[0mtrue [3mtrace_enabled[0m[2m=[0mtrue [3mdisable_trace_padding[0m[2m=[0mtrue [3mallow_missing_builtins[0m[2m=[0mtrue
+[2m   0.263009427s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::vm::runners::cairo_runner[0m[2m:[0m Initializing builtins.
+[2m   0.263026458s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::vm::runners::cairo_runner[0m[2m:[0m Initializing segments.
+[2m   0.263038229s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::vm::runners::cairo_runner[0m[2m:[0m Initializing main entrypoint.
+[2m   0.263072552s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::vm::runners::cairo_runner[0m[2m:[0m Initializing zero segments.
+[2m   0.263082187s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::vm::runners::cairo_runner[0m[2m:[0m Initializing VM.
+[2m   0.263090937s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::cairo_run[0m[2m:[0m Running until PC.
+[2m   0.367046927s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::cairo_run[0m[2m:[0m Ending run. [3mdisable_trace_padding[0m[2m=[0mtrue [3mfill_holes[0m[2m=[0mtrue
+[2m   0.374236458s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::cairo_run[0m[2m:[0m Reading return values.
+[2m   0.374287604s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::cairo_run[0m[2m:[0m In proof mode, finalizing segments.
+[2m   0.374309427s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1mcairo_run_program[0m[2m:[0m[1mcairo run[0m[2m:[0m [2mcairo_vm::cairo_run[0m[2m:[0m Relocating. [3mrelocate_mem[0m[2m=[0mfalse [3mrelocate_trace[0m[2m=[0mfalse
+[2m   0.374324062s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Reading the bootloader output preimage
+[2m   0.374385625s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Adapting the runner output for the prover
+[2m   0.374407031s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m [2mstwo_cairo_adapter::adapter[0m[2m:[0m Num steps: 528883
+[2m   0.414018542s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m[1mpad_relocatble_builtin_segments[0m[2m:[0m [2mstwo_cairo_adapter::builtins[0m[2m:[0m Padded builtin segment 'pedersen_builtin' from 161 to 256 instances.
+[2m   0.414692969s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m[1mpad_relocatble_builtin_segments[0m[2m:[0m [2mstwo_cairo_adapter::builtins[0m[2m:[0m Padded builtin segment 'range_check_builtin' from 27163 to 32768 instances.
+[2m   0.414731875s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m[1mpad_relocatble_builtin_segments[0m[2m:[0m [2mstwo_cairo_adapter::builtins[0m[2m:[0m Padded builtin segment 'bitwise_builtin' from 1 to 16 instances.
+[2m   0.414752500s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m[1mpad_relocatble_builtin_segments[0m[2m:[0m [2mstwo_cairo_adapter::builtins[0m[2m:[0m Padded builtin segment 'poseidon_builtin' from 163 to 256 instances.
+[2m   0.428711823s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m [2mstwo_cairo_adapter::adapter[0m[2m:[0m Builtin segments: BuiltinSegments { add_mod_builtin: None, bitwise_builtin: Some(MemorySegmentAddresses { begin_addr: 435144, stop_ptr: 435224 }), output: Some(MemorySegmentAddresses { begin_addr: 401606, stop_ptr: 401608 }), mul_mod_builtin: None, pedersen_builtin: Some(MemorySegmentAddresses { begin_addr: 401608, stop_ptr: 402376 }), poseidon_builtin: Some(MemorySegmentAddresses { begin_addr: 435224, stop_ptr: 436760 }), range_check96_builtin: None, range_check_builtin: Some(MemorySegmentAddresses { begin_addr: 402376, stop_ptr: 435144 }), ec_op_builtin: None }
+[2m   0.497515417s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mget_prover_input[0m[2m:[0m[1madapt[0m[2m:[0m [2mstwo_cairo_adapter::adapter[0m[2m:[0m Opcode counts: [("add_ap_opcode", 28247), ("add_opcode", 69927), ("add_opcode_small", 115290), ("assert_eq_opcode", 19473), ("assert_eq_opcode_double_deref", 131523), ("assert_eq_opcode_imm", 27695), ("call_opcode_abs", 6), ("call_opcode_rel_imm", 6888), ("jnz_opcode_non_taken", 4555), ("jnz_opcode_taken", 36271), ("jump_opcode_rel_imm", 29153), ("jump_opcode_rel", 40), ("jump_opcode_double_deref", 6), ("jump_opcode_abs", 1), ("mul_opcode_small", 28920), ("mul_opcode", 19925), ("ret_opcode", 6894), ("blake_compress_opcode", 4068), ("qm_31_add_mul_opcode", 0)]
+[2m   0.508611250s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Generate the cairo proof
+SAMPLE t=2133ms rss=352MB hwm=352MB heap_live=516MB heap_peak=516MB mem_available=5318MB
+SAMPLE t=4133ms rss=1608MB hwm=1634MB heap_live=1532MB heap_peak=1560MB mem_available=4063MB
+SAMPLE t=6134ms rss=2342MB hwm=2342MB heap_live=2243MB heap_peak=2243MB mem_available=3334MB
+SAMPLE t=8134ms rss=2318MB hwm=2348MB heap_live=2219MB heap_peak=2249MB mem_available=3361MB
+[2m   9.839338642s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m [2mstwo_cairo_prover::prover[0m[2m:[0m Witness trace cells: [10161776, 120680288, 117253888]
+SAMPLE t=10135ms rss=1418MB hwm=2352MB heap_live=1317MB heap_peak=2253MB mem_available=4270MB
+SAMPLE t=12278ms rss=1762MB hwm=2352MB heap_live=1648MB heap_peak=2253MB mem_available=3939MB
+SAMPLE t=14278ms rss=1277MB hwm=2352MB heap_live=1179MB heap_peak=2253MB mem_available=4441MB
+SAMPLE t=16281ms rss=1293MB hwm=2352MB heap_live=1197MB heap_peak=2253MB mem_available=4396MB
+SAMPLE t=18417ms rss=1276MB hwm=2352MB heap_live=1174MB heap_peak=2253MB mem_available=4439MB
+[2m  19.601076503s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 14: 6
+[2m  19.601613899s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 22: 90
+[2m  19.601735461s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 16: 127
+[2m  19.601785513s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 8: 1
+[2m  19.601839211s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 17: 981
+[2m  19.601888222s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 21: 106
+[2m  19.601936816s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 12: 1
+[2m  19.601983847s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 19: 478
+[2m  19.602031451s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 23: 84
+[2m  19.602078326s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 10: 406
+[2m  19.602125253s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 7: 295
+[2m  19.602577597s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 15: 533
+[2m  19.602728378s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 9: 69
+[2m  19.602778326s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 13: 151
+[2m  19.602824836s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 20: 183
+[2m  19.602871191s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 18: 565
+[2m  19.602917597s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 11: 312
+SAMPLE t=20603ms rss=1969MB hwm=2352MB heap_live=1863MB heap_peak=2253MB mem_available=3739MB
+SAMPLE t=22749ms rss=1905MB hwm=2352MB heap_live=1798MB heap_peak=2253MB mem_available=3778MB
+[2m  23.264018897s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_cairo[0m[2m:[0m[1mProve STARKs[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover[0m[2m:[0m [3mproof_size_estimate[0m[2m=[0m657664
+[2m  23.265214002s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Prepare the cairo proof for the cairo-circuit verifier
+[2m  23.268013897s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Build the cairo-circuit verifier context
+[2m  23.972706293s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Prove the cairo-circuit verifier
+SAMPLE t=24751ms rss=540MB hwm=2352MB heap_live=698MB heap_peak=2253MB mem_available=5139MB
+SAMPLE t=26820ms rss=1205MB hwm=2352MB heap_live=1233MB heap_peak=2253MB mem_available=4471MB
+SAMPLE t=28820ms rss=2136MB hwm=2352MB heap_live=2162MB heap_peak=2330MB mem_available=3547MB
+SAMPLE t=30821ms rss=2136MB hwm=2352MB heap_live=2162MB heap_peak=2330MB mem_available=3544MB
+SAMPLE t=32821ms rss=2604MB hwm=2635MB heap_live=2539MB heap_peak=2569MB mem_available=3075MB
+SAMPLE t=34823ms rss=2263MB hwm=2643MB heap_live=2195MB heap_peak=2577MB mem_available=3405MB
+SAMPLE t=36878ms rss=2721MB hwm=2782MB heap_live=2656MB heap_peak=2716MB mem_available=2961MB
+SAMPLE t=38879ms rss=2761MB hwm=2793MB heap_live=2698MB heap_peak=2728MB mem_available=2919MB
+SAMPLE t=41002ms rss=2171MB hwm=2793MB heap_live=2115MB heap_peak=2728MB mem_available=3495MB
+SAMPLE t=43003ms rss=2193MB hwm=2793MB heap_live=2128MB heap_peak=2728MB mem_available=3510MB
+SAMPLE t=45005ms rss=2192MB hwm=2793MB heap_live=2119MB heap_peak=2728MB mem_available=3527MB
+SAMPLE t=47134ms rss=2194MB hwm=2793MB heap_live=2123MB heap_peak=2728MB mem_available=3510MB
+SAMPLE t=49341ms rss=2177MB hwm=2793MB heap_live=2107MB heap_peak=2728MB mem_available=3532MB
+SAMPLE t=51343ms rss=2020MB hwm=2793MB heap_live=1955MB heap_peak=2728MB mem_available=3653MB
+SAMPLE t=53370ms rss=2690MB hwm=2793MB heap_live=2627MB heap_peak=2728MB mem_available=3005MB
+[2m  53.878221334s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 19: 49
+[2m  53.878337636s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 22: 51
+[2m  53.878350969s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 23: 151
+[2m  53.878362219s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 18: 15
+[2m  53.878374146s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 16: 8
+[2m  53.878383052s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 20: 37
+[2m  53.878391855s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover::pcs[0m[2m:[0m Log size 10: 8
+SAMPLE t=55371ms rss=3424MB hwm=3488MB heap_live=3360MB heap_peak=3423MB mem_available=2298MB
+SAMPLE t=57376ms rss=3306MB hwm=3488MB heap_live=3258MB heap_peak=3423MB mem_available=2413MB
+SAMPLE t=59376ms rss=3455MB hwm=3488MB heap_live=3385MB heap_peak=3423MB mem_available=2294MB
+[2m  59.948039456s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m[1mprove_ex[0m[2m:[0m [2mstwo::prover[0m[2m:[0m [3mproof_size_estimate[0m[2m=[0m232204
+[2m  59.948366904s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Prepare the circuit proof for the circuit verifier
+[2m  59.949252529s[0m [32m INFO[0m [1mprivacy_recursive_prove[0m[2m:[0m [2mprivacy_prove[0m[2m:[0m Serialize and compress the proof
+STEP prove_ms=59727 heap_peak=3423MB proof_bytes=278074
+[2m  59.988048727s[0m [32m INFO[0m [1mverify_privacy_circuit[0m[2m:[0m [2mprivacy_circuit_verify[0m[2m:[0m Decompress and deserialize the proof
+[2m  59.988696071s[0m [32m INFO[0m [1mverify_privacy_circuit[0m[2m:[0m [2mprivacy_circuit_verify[0m[2m:[0m Compute the output digest
+[2m  59.988722894s[0m [32m INFO[0m [1mverify_privacy_circuit[0m[2m:[0m [2mprivacy_circuit_verify[0m[2m:[0m Call the verifier
+STEP verify_ms=343
+{"heap_peak_gb":3.590186844,"hwm_peak_gb":3.65774848,"mem_available_min_kb":2349368,"mode":"prove","output_matches_expected":true,"pie_steps":294915,"precomputes_ms":164,"proof_bytes":278074,"prove_ms":59727,"rss_peak_gb":3.623395328,"threads":8,"total_ms":60687,"verify_ms":343}
+exit: 0
+battery_temp_end:   temperature: 322
+ended: 2026-12-23T06:55:26Z
+d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54  /Users/carloscastillo/dev/snip36-prover-mobile/results/galaxy-s24u-transfer-Tall-r3/proof.bin
+results in /Users/carloscastillo/dev/snip36-prover-mobile/results/galaxy-s24u-transfer-Tall-r3

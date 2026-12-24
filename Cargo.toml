@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = ["crates/snip36-prover-core", "crates/snip36-prover-ffi"]
+exclude = ["tools/memhog", "build"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/haycarlitos/snip36-prover-mobile"
+
+[workspace.dependencies]
+# The prover: starkware-libs/proving at the pinned revision in pins.json, patched by
+# scripts/prepare-sources.sh. Same versions as its own workspace so the proofs stay byte-identical.
+privacy-prove = { path = "build/proving/crates/privacy_prove" }
+privacy-circuit-verify = { path = "build/proving/crates/privacy_circuit_verify" }
+cairo-vm = { version = "4.0.2", default-features = false }
+starknet-types-core = { version = "=0.2.4" }
+rayon = "1.10.0"
+thiserror = "2"
+
+# The build profile kkrt-labs/cairo-mobile ships on iOS and Android.
+[profile.phone]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+overflow-checks = false

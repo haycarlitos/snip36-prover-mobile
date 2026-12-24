@@ -1,0 +1,17 @@
+# Patches on top of the low-memory V2 prover
+
+Applied by `scripts/prepare-sources.sh` after the backend's `proving-v2.patch`, in order. Neither
+changes the proof: every run in `results/` with them is byte-identical to the stock V2 prover.
+
+- `0001-android-madvise.patch`: the low-memory patch guards `madvise` (`MADV_HUGEPAGE`,
+  `MADV_POPULATE_WRITE`, `MADV_DONTNEED`) and `malloc_trim` with `cfg(target_os = "linux")`.
+  Android's `target_os` is `android`, so on a phone all of them compiled to no-ops. This patch
+  compiles them for Android too and uses Bionic's `mallopt(M_PURGE, 0)` as `trim_heap`. Measured
+  effect on the S24 Ultra: none on peak memory (the peak is live data, not retained free pages).
+- `0002-exact-pool-env.patch`: `STWO_EXACT_POOL=1` makes the column pool allocate exact sizes
+  instead of reserving capacity for the next size. The browser port does the same unconditionally
+  (`wasm-pool.patch`), because Wasm has no untouched pages. On Android the reserve is not free
+  either: resident peak fell from 3.66 GB to 2.75 GB on strk20-transfer, same bytes, same time.
+  Likely cause (not verified in Scudo's source): Bionic's allocator zero-fills large `calloc`
+  blocks it serves from its secondary cache, which touches the whole reserve. This is a
+  measurement knob; a library would make it a build or runtime option of `stwo`.

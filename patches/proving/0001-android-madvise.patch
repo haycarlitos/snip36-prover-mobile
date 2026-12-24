@@ -1,0 +1,52 @@
+diff --git a/crates/stwo/src/prover/backend/simd/column.rs b/crates/stwo/src/prover/backend/simd/column.rs
+--- a/crates/stwo/src/prover/backend/simd/column.rs
++++ b/crates/stwo/src/prover/backend/simd/column.rs
+@@ -23,7 +23,7 @@
+ 
+ #[cfg(unix)]
+ unsafe extern "C" {
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     fn madvise(
+         addr: *mut core::ffi::c_void,
+         length: usize,
+@@ -32,6 +32,9 @@
+     /// glibc: hands the free pages of every malloc arena back to the kernel; thread-safe.
+     #[cfg(all(target_os = "linux", target_env = "gnu"))]
+     safe fn malloc_trim(pad: usize) -> core::ffi::c_int;
++    /// Bionic (Android): `mallopt(M_PURGE, 0)` is its `malloc_trim`.
++    #[cfg(target_os = "android")]
++    safe fn mallopt(param: core::ffi::c_int, value: core::ffi::c_int) -> core::ffi::c_int;
+ }
+ 
+ /// Hands the memory that the system allocator holds free back to the kernel. Blocks below the
+@@ -42,6 +45,11 @@
+ pub fn trim_heap() {
+     #[cfg(all(target_os = "linux", target_env = "gnu"))]
+     malloc_trim(0);
++    #[cfg(target_os = "android")]
++    {
++        const M_PURGE: core::ffi::c_int = -101;
++        mallopt(M_PURGE, 0);
++    }
+ }
+ 
+ /// Advises the kernel about a large buffer: `MADV_HUGEPAGE` on the whole pages it covers, so that
+@@ -83,7 +91,7 @@
+ /// `madvise` on a page-aligned range; a no-op off Linux, for an empty range, and when the kernel
+ /// declines (the advice is a hint and the program is correct without it).
+ fn advise_range(start: usize, len: usize, advice: core::ffi::c_int) {
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+         if len > 0 {
+             unsafe {
+@@ -91,7 +99,7 @@
+             }
+         }
+     }
+-    #[cfg(not(target_os = "linux"))]
++    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+     {
+         let _ = (start, len, advice);
+     }

@@ -1,0 +1,281 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 3590212515,
+  "heap_peak_gb": 3.590212515,
+  "hwm_peak_gb": 3.65744128,
+  "hwm_peak_kb": 3571720,
+  "mem_available_min_kb": 2318700,
+  "mem_available_start_kb": 5763540,
+  "mode": "prove",
+  "os": "android",
+  "output_matches_expected": true,
+  "pie_steps": 294915,
+  "precomputes_ms": 132,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 63288,
+  "rss_peak_gb": 3.590795264,
+  "rss_peak_kb": 3506636,
+  "samples": [
+    {
+      "heap_live": 100332,
+      "heap_peak": 102380,
+      "hwm_kb": 4112,
+      "mem_available_kb": 5763540,
+      "rss_kb": 4112,
+      "t_ms": 1
+    },
+    {
+      "heap_live": 767216387,
+      "heap_peak": 767574511,
+      "hwm_kb": 782552,
+      "mem_available_kb": 5028128,
+      "rss_kb": 782344,
+      "t_ms": 2004
+    },
+    {
+      "heap_live": 2316638574,
+      "heap_peak": 2348112750,
+      "hwm_kb": 2393968,
+      "mem_available_kb": 3446096,
+      "rss_kb": 2363848,
+      "t_ms": 4004
+    },
+    {
+      "heap_live": 2360702917,
+      "heap_peak": 2360704965,
+      "hwm_kb": 2406604,
+      "mem_available_kb": 3400288,
+      "rss_kb": 2406604,
+      "t_ms": 6043
+    },
+    {
+      "heap_live": 1189716048,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4541332,
+      "rss_kb": 1258456,
+      "t_ms": 8044
+    },
+    {
+      "heap_live": 1740169295,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4010608,
+      "rss_kb": 1816988,
+      "t_ms": 10045
+    },
+    {
+      "heap_live": 1714999367,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4028064,
+      "rss_kb": 1792860,
+      "t_ms": 12127
+    },
+    {
+      "heap_live": 1131900611,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4615096,
+      "rss_kb": 1204584,
+      "t_ms": 14198
+    },
+    {
+      "heap_live": 1318971286,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4410196,
+      "rss_kb": 1391696,
+      "t_ms": 16199
+    },
+    {
+      "heap_live": 1171321235,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4567284,
+      "rss_kb": 1249688,
+      "t_ms": 18200
+    },
+    {
+      "heap_live": 1884277339,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 3873104,
+      "rss_kb": 1944580,
+      "t_ms": 20200
+    },
+    {
+      "heap_live": 1954425235,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 3792072,
+      "rss_kb": 2014392,
+      "t_ms": 22201
+    },
+    {
+      "heap_live": 91419071,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 5648612,
+      "rss_kb": 148432,
+      "t_ms": 24202
+    },
+    {
+      "heap_live": 732980975,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 5191660,
+      "rss_kb": 613732,
+      "t_ms": 26366
+    },
+    {
+      "heap_live": 1282627377,
+      "heap_peak": 2362801884,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 4575804,
+      "rss_kb": 1219840,
+      "t_ms": 28366
+    },
+    {
+      "heap_live": 2266387295,
+      "heap_peak": 2442604767,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 3667988,
+      "rss_kb": 2182112,
+      "t_ms": 30524
+    },
+    {
+      "heap_live": 2226631291,
+      "heap_peak": 2442604767,
+      "hwm_kb": 2408756,
+      "mem_available_kb": 3649148,
+      "rss_kb": 2205576,
+      "t_ms": 32524
+    },
+    {
+      "heap_live": 2667366859,
+      "heap_peak": 2698824139,
+      "hwm_kb": 2698744,
+      "mem_available_kb": 3186600,
+      "rss_kb": 2666276,
+      "t_ms": 34534
+    },
+    {
+      "heap_live": 2304171851,
+      "heap_peak": 2703020259,
+      "hwm_kb": 2702664,
+      "mem_available_kb": 3531788,
+      "rss_kb": 2314804,
+      "t_ms": 36624
+    },
+    {
+      "heap_live": 2818802495,
+      "heap_peak": 2848161535,
+      "hwm_kb": 2846472,
+      "mem_available_kb": 3017556,
+      "rss_kb": 2814716,
+      "t_ms": 38680
+    },
+    {
+      "heap_live": 2829291159,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3000416,
+      "rss_kb": 2826296,
+      "t_ms": 40681
+    },
+    {
+      "heap_live": 2188400826,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3634316,
+      "rss_kb": 2202036,
+      "t_ms": 42682
+    },
+    {
+      "heap_live": 2181820450,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3593080,
+      "rss_kb": 2195800,
+      "t_ms": 44752
+    },
+    {
+      "heap_live": 2192601978,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3595764,
+      "rss_kb": 2206624,
+      "t_ms": 46827
+    },
+    {
+      "heap_live": 2227209138,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3566836,
+      "rss_kb": 2239072,
+      "t_ms": 48915
+    },
+    {
+      "heap_live": 2209908042,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3584180,
+      "rss_kb": 2224820,
+      "t_ms": 50920
+    },
+    {
+      "heap_live": 2181856130,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3591344,
+      "rss_kb": 2195680,
+      "t_ms": 52920
+    },
+    {
+      "heap_live": 2252110210,
+      "heap_peak": 2860748439,
+      "hwm_kb": 2857180,
+      "mem_available_kb": 3533308,
+      "rss_kb": 2263536,
+      "t_ms": 54921
+    },
+    {
+      "heap_live": 2919094627,
+      "heap_peak": 2919096675,
+      "hwm_kb": 2905556,
+      "mem_available_kb": 2916756,
+      "rss_kb": 2905556,
+      "t_ms": 56922
+    },
+    {
+      "heap_live": 3523936443,
+      "heap_peak": 3590212515,
+      "hwm_kb": 3571720,
+      "mem_available_kb": 2318700,
+      "rss_kb": 3506636,
+      "t_ms": 58922
+    },
+    {
+      "heap_live": 3523937171,
+      "heap_peak": 3590212515,
+      "hwm_kb": 3571720,
+      "mem_available_kb": 2343800,
+      "rss_kb": 3506636,
+      "t_ms": 60922
+    },
+    {
+      "heap_live": 3516008551,
+      "heap_peak": 3590212515,
+      "hwm_kb": 3571720,
+      "mem_available_kb": 2343324,
+      "rss_kb": 3505600,
+      "t_ms": 62923
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 8,
+  "total_ms": 64034,
+  "verify_ms": 135
+}

@@ -1,0 +1,15 @@
+/build/
+/results/*/raw/
+target/
+*.pie.zip
+proof.bin
+/build-bin/
+/target-android/
+/Cargo.lock.bak
+/out/
+/target-ios/
+/android/ProverSpike/local.properties
+/android/ProverSpike/.gradle/
+/android/ProverSpike/app/build/
+/android/ProverSpike/build/
+/ios/ProverSpike/ProverSpike.xcodeproj/

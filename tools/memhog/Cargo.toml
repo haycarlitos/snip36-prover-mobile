@@ -1,0 +1,12 @@
+[package]
+name = "memhog"
+version = "0.1.0"
+edition = "2021"
+description = "Holds N MB of touched memory until killed, to simulate a phone with less RAM"
+
+[dependencies]
+
+[profile.release]
+opt-level = 2
+panic = "abort"
+strip = true

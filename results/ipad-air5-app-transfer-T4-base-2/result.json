@@ -1,0 +1,225 @@
+{
+  "availableAtStart" : 8577333376,
+  "device" : "iPad iPad13,16",
+  "exactPool" : false,
+  "footprintPeak" : 3674664768,
+  "headerHex" : "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "launchArguments" : [
+    "-autostart",
+    "1",
+    "-threads",
+    "4",
+    "-exact",
+    "0"
+  ],
+  "physicalMemory" : 8015495168,
+  "pieSteps" : 294915,
+  "precomputesMs" : 0,
+  "proofLen" : 278074,
+  "proofSha256" : "d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54",
+  "proveMs" : 31924,
+  "samples" : [
+    {
+      "available" : 6988966464,
+      "footprint" : 1600968128,
+      "t" : 1.0005600452423096,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6120580160,
+      "footprint" : 2469354432,
+      "t" : 2.001055955886841,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6112126016,
+      "footprint" : 2477808576,
+      "t" : 3.0012500286102295,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6940648768,
+      "footprint" : 1649285824,
+      "t" : 4.001248002052307,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6593553728,
+      "footprint" : 1996380864,
+      "t" : 5.00122594833374,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6653797696,
+      "footprint" : 1936136896,
+      "t" : 6.001220941543579,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 7079945664,
+      "footprint" : 1509988928,
+      "t" : 7.0012359619140625,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 7047685568,
+      "footprint" : 1542249024,
+      "t" : 8.001214027404785,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 7097509248,
+      "footprint" : 1492425344,
+      "t" : 9.00120997428894,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6305653376,
+      "footprint" : 2284281216,
+      "t" : 10.001220941543579,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6403662464,
+      "footprint" : 2186272128,
+      "t" : 11.001235961914062,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6983278912,
+      "footprint" : 1606655680,
+      "t" : 12.001263976097107,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6863069888,
+      "footprint" : 1726864704,
+      "t" : 13.001197934150696,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 5271951488,
+      "footprint" : 3317983104,
+      "t" : 14.00117301940918,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 5611919552,
+      "footprint" : 2978015040,
+      "t" : 15.001166939735413,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6137404224,
+      "footprint" : 2452530368,
+      "t" : 16.001193046569824,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 5703833920,
+      "footprint" : 2886100672,
+      "t" : 17.00115704536438,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 5703833920,
+      "footprint" : 2886100672,
+      "t" : 18.00115394592285,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6206938112,
+      "footprint" : 2382996480,
+      "t" : 19.001160979270935,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6394682816,
+      "footprint" : 2195251776,
+      "t" : 20.001183032989502,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6377905600,
+      "footprint" : 2212028992,
+      "t" : 21.001181960105896,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6377905600,
+      "footprint" : 2212028992,
+      "t" : 22.001157999038696,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6377905600,
+      "footprint" : 2212028992,
+      "t" : 23.000666975975037,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6369516992,
+      "footprint" : 2220417600,
+      "t" : 24.00114095211029,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 6335946112,
+      "footprint" : 2253988480,
+      "t" : 25.001127004623413,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 5922314624,
+      "footprint" : 2667619968,
+      "t" : 26.00113594532013,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 4932063424,
+      "footprint" : 3657871168,
+      "t" : 27.001019954681396,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 4940484800,
+      "footprint" : 3649449792,
+      "t" : 28.001181960105896,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 4994502848,
+      "footprint" : 3595431744,
+      "t" : 29.001057028770447,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 4994502848,
+      "footprint" : 3595431744,
+      "t" : 30.00103497505188,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 5001941184,
+      "footprint" : 3587993408,
+      "t" : 31.001099944114685,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 7735747776,
+      "footprint" : 854055744,
+      "t" : 32.00096297264099,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 7621829632,
+      "footprint" : 968104960,
+      "t" : 32.057307958602905,
+      "thermal" : "fair"
+    }
+  ],
+  "system" : "iPadOS 26.5",
+  "thermalAtEnd" : "fair",
+  "threads" : 4,
+  "verifyMs" : 70
+}

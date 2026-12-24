@@ -1,0 +1,113 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 3589417037,
+  "heap_peak_gb": 3.589417037,
+  "hwm_peak_gb": 0.0,
+  "hwm_peak_kb": 0,
+  "mem_available_min_kb": 0,
+  "mem_available_start_kb": 0,
+  "mode": "prove",
+  "os": "macos",
+  "output_matches_expected": true,
+  "pie_steps": 294915,
+  "precomputes_ms": 31,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 21218,
+  "rss_peak_gb": 4.221288448,
+  "rss_peak_kb": 4122352,
+  "samples": [
+    {
+      "heap_live": 814735,
+      "heap_peak": 884858,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 5264,
+      "t_ms": 2
+    },
+    {
+      "heap_live": 2355727002,
+      "heap_peak": 2355727134,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2318160,
+      "t_ms": 2011
+    },
+    {
+      "heap_live": 1710021509,
+      "heap_peak": 2362022437,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1780864,
+      "t_ms": 4017
+    },
+    {
+      "heap_live": 1170539860,
+      "heap_peak": 2362022437,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1793088,
+      "t_ms": 6024
+    },
+    {
+      "heap_live": 732197074,
+      "heap_peak": 2362022437,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 560704,
+      "t_ms": 8031
+    },
+    {
+      "heap_live": 2693842265,
+      "heap_peak": 2693842397,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2600480,
+      "t_ms": 10041
+    },
+    {
+      "heap_live": 2784461545,
+      "heap_peak": 2847374313,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1340288,
+      "t_ms": 12050
+    },
+    {
+      "heap_live": 2199678496,
+      "heap_peak": 2859961205,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2324736,
+      "t_ms": 14057
+    },
+    {
+      "heap_live": 2212786700,
+      "heap_peak": 2859961205,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2324752,
+      "t_ms": 16065
+    },
+    {
+      "heap_live": 3511811937,
+      "heap_peak": 3522426465,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 4122352,
+      "t_ms": 18074
+    },
+    {
+      "heap_live": 3523145061,
+      "heap_peak": 3589417037,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 4082000,
+      "t_ms": 20077
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 4,
+  "total_ms": 21529,
+  "verify_ms": 44
+}

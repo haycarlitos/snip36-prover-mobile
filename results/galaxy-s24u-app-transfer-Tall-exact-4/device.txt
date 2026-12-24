@@ -1,0 +1,4 @@
+  level: 55
+  temperature: 372
+SM-S928B
+17

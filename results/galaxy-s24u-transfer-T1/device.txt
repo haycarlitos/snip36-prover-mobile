@@ -1,0 +1,12 @@
+model: SM-S928B
+android: 17 (SDK 37)
+soc: SM8650 qcom
+memtotal_kb: 11350576
+memavailable_kb_start: 5578588
+page_size: 4096
+cores: 0-7
+battery_temp_start:   temperature: 324
+started: 2026-12-23T06:39:08Z
+exit: 0
+battery_temp_end:   temperature: 319
+ended: 2026-12-23T06:43:29Z

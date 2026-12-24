@@ -1,0 +1,81 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 3633795773,
+  "heap_peak_gb": 3.633795773,
+  "hwm_peak_gb": 0.0,
+  "hwm_peak_kb": 0,
+  "mem_available_min_kb": 0,
+  "mem_available_start_kb": 0,
+  "mode": "prove",
+  "os": "macos",
+  "output_matches_expected": false,
+  "pie_steps": 294915,
+  "precomputes_ms": 29,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 13626,
+  "rss_peak_gb": 3.653173248,
+  "rss_peak_kb": 3567552,
+  "samples": [
+    {
+      "heap_live": 837212,
+      "heap_peak": 944595,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 5184,
+      "t_ms": 4
+    },
+    {
+      "heap_live": 1823798852,
+      "heap_peak": 2363659212,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1924672,
+      "t_ms": 2019
+    },
+    {
+      "heap_live": 1172175191,
+      "heap_peak": 2363659212,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1793600,
+      "t_ms": 4023
+    },
+    {
+      "heap_live": 1090671041,
+      "heap_peak": 2363659212,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1260640,
+      "t_ms": 6032
+    },
+    {
+      "heap_live": 2090620038,
+      "heap_peak": 2703868394,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2175008,
+      "t_ms": 8049
+    },
+    {
+      "heap_live": 2222283924,
+      "heap_peak": 2861595961,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2585456,
+      "t_ms": 10063
+    },
+    {
+      "heap_live": 3515544073,
+      "heap_peak": 3549231353,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 3567552,
+      "t_ms": 12068
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 12,
+  "total_ms": 13941,
+  "verify_ms": 45
+}

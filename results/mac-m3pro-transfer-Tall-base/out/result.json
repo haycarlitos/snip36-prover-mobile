@@ -1,0 +1,92 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 3595754801,
+  "heap_peak_gb": 3.595754801,
+  "hwm_peak_gb": 0.0,
+  "hwm_peak_kb": 0,
+  "knob_decay": null,
+  "knob_purge": false,
+  "mem_available_min_kb": 0,
+  "mem_available_start_kb": 0,
+  "mode": "prove",
+  "os": "macos",
+  "output_matches_expected": true,
+  "pie_steps": 294915,
+  "precomputes_ms": 27,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 14070,
+  "rss_peak_gb": 2.43294208,
+  "rss_peak_kb": 2375920,
+  "samples": [
+    {
+      "heap_live": 498767,
+      "heap_peak": 500300,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 4656,
+      "t_ms": 2
+    },
+    {
+      "heap_live": 1621944076,
+      "heap_peak": 2363663532,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1906896,
+      "t_ms": 2009
+    },
+    {
+      "heap_live": 1172179779,
+      "heap_peak": 2363663532,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1795408,
+      "t_ms": 4013
+    },
+    {
+      "heap_live": 1282894787,
+      "heap_peak": 2363663532,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1307872,
+      "t_ms": 6023
+    },
+    {
+      "heap_live": 2647684942,
+      "heap_peak": 2703873226,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2286176,
+      "t_ms": 8058
+    },
+    {
+      "heap_live": 2239593364,
+      "heap_peak": 2861600793,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2356208,
+      "t_ms": 10078
+    },
+    {
+      "heap_live": 3168459857,
+      "heap_peak": 3168459989,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 2375920,
+      "t_ms": 12087
+    },
+    {
+      "heap_live": 1069762613,
+      "heap_peak": 3595754801,
+      "hwm_kb": 0,
+      "mem_available_kb": 0,
+      "rss_kb": 1018496,
+      "t_ms": 14097
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 12,
+  "total_ms": 14383,
+  "variant": "base",
+  "verify_ms": 46
+}

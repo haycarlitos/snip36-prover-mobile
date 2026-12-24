@@ -1,0 +1,14 @@
+model: SM-S928B
+android: 17 (SDK 37)
+soc: SM8650 qcom
+memtotal_kb: 11350576
+memavailable_kb_start: 5728972
+page_size: 4096
+cores: 0-7
+battery_temp_start:   temperature: 322
+started: 2026-12-23T06:48:07Z
+binary: /Users/carloscastillo/dev/snip36-prover-mobile/build-bin/spike_phone-android-base-v0
+env: SPIKE_THREADS=4  taskset=f0
+exit: 0
+battery_temp_end:   temperature: 320
+ended: 2026-12-23T06:50:48Z
