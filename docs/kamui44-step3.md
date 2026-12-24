@@ -39,6 +39,15 @@ Verification on device: 184 to 245 ms on the Galaxy, 55 to 110 ms on the iPad. T
 `nominal` through five consecutive proofs (20.4 s to 24.3 s, a 19% creep), `fair` at the end of a longer mixed series; no throttling
 visible in the times.
 
+Since these runs, upstream moved (2026-12-24): the keychain ships prover **v2.0.1** (kamui#201,
+snip-36-prover-wasm#48), which is the exact-size column pool this spike added as
+`patches/proving/0002`, gated on `target_family = "wasm"` instead of an environment variable,
+plus `shrink_to_fit` on release. Browser memory on the public balance capture fell from 4.92 to
+3.34 GB of Wasm linear memory (2.68 GB peak requested, the same figure as the native 1-thread
+exact-pool run on the Galaxy). The Pixel 7a row above is the v1.1.2 run and the 451 s stand; the
+browser's memory on a phone has not been re-measured with v2.0.1. kamui#205 also cut the
+execution step before the proof from 31 executions and 71 RPC calls to 1 and 13.
+
 ## What it means for Kamui
 
 1. **Native is 10 to 20 times faster than the browser on the same class of phone** (451 s in
@@ -58,7 +67,11 @@ visible in the times.
 4. **Recommendation** (tentative until a 6 or 8 GB iPhone and the real PIE are measured): a native
    keychain app that embeds this library, with the pepper never leaving the host. A companion app
    would carry the same prover but add a hand-off; "none" is off the table because the numbers
-   are not marginal.
+   are not marginal. Since 2026-12-24 Kamui has an Expo package (kamui#203, #206, #207) that
+   lets a phone app use an existing account's session, with its README saying first that
+   creating an account or adding a phone through Google "still needs a computer, because
+   phones cannot make the login proof". This library is the piece that sentence is missing,
+   and the Expo package's native shell is one place it could live.
 
 ## Open
 
