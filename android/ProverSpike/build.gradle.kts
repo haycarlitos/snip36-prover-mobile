@@ -1,0 +1,5 @@
+// The version set Bramble's Android app builds with (starknet-innovation/bramble mobile/android).
+plugins {
+    id("com.android.application") version "9.1.1" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10" apply false
+}

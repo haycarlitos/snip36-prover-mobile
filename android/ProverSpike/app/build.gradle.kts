@@ -1,0 +1,64 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// The Rust library and its Kotlin bindings come from scripts/build-android-lib.sh (out/android).
+// The fixture is the backend's public strk20-transfer.pie.zip (path in pins.json); copy it to
+// app/src/main/assets/ by hand or point SNIP36_FIXTURE at it. Neither is committed.
+val outDir: File = rootDir.resolve("../../out/android")
+val fixtureSource: String? = System.getenv("SNIP36_FIXTURE")
+val fixtureDir = layout.buildDirectory.dir("generated/fixture")
+
+val copyFixture by tasks.registering(Copy::class) {
+    onlyIf("SNIP36_FIXTURE is set") { fixtureSource != null }
+    from(fixtureSource ?: "")
+    into(fixtureDir)
+    rename { "strk20-transfer.pie.zip" }
+}
+
+android {
+    namespace = "org.snip36.proverspike"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "org.snip36.proverspike"
+        minSdk = 28
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    buildTypes {
+        release {
+            // The spike is a measurement tool; no shrinking so the stack traces stay readable.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    sourceSets["main"].kotlin.directories += outDir.resolve("kotlin").path
+    sourceSets["main"].jniLibs.directories += outDir.resolve("jniLibs").path
+    sourceSets["main"].assets.directories += fixtureDir.get().asFile.path
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        compose = true
+    }
+}
+
+tasks.named("preBuild") { dependsOn(copyFixture) }
+
+dependencies {
+    // UniFFI's Kotlin runtime calls the Rust library through JNA.
+    implementation("net.java.dev.jna:jna:5.19.1@aar")
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+}

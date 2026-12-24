@@ -1,0 +1,29 @@
+{
+  "proving": {
+    "repository": "https://github.com/starkware-libs/proving",
+    "rev": "9ec459a77b4f10589b636a54d8e0ac50c63c05c6",
+    "toolchain": "nightly-2026-11-30",
+    "circuit": "SHARP 8.0.2 RC1 (Sepolia since 2026-12-22, mainnet planned 2026-12-23)"
+  },
+  "low_memory_patch": {
+    "repository": "https://github.com/starknet-innovation/snip-36-prover-backend",
+    "release": "v2.0.0 / deps-v17",
+    "path": "vendor/low-memory-prover/proving-v2.patch",
+    "sha256": "f77c20e574838651a48dd6cb3c46347de03d9b2ffc10444e74d518deb9e8c751"
+  },
+  "fixtures": {
+    "path": "vendor/low-memory-prover/check/fixtures",
+    "stock_v2_proof_sha256": {
+      "strk20-transfer": "d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54",
+      "strk20-withdraw": "57c1523af663b6701f809f93e7346cdb9b72ebb63e2891770f432883d07618b3"
+    }
+  },
+  "local_edits_to_proving": [
+    "crates/privacy_prove/examples/spike_phone.rs (new, from spike/spike_phone.rs)",
+    "crates/privacy_prove/Cargo.toml: rayon.workspace = true under [dev-dependencies]",
+    "Cargo.toml: [profile.phone] inherits release, lto thin, codegen-units 1, panic abort",
+    "Cargo.lock: one line, rayon listed under privacy-prove",
+    "patches/proving/0001-android-madvise.patch: madvise and trim_heap (mallopt M_PURGE) compiled for target_os android",
+    "patches/proving/0002-exact-pool-env.patch: STWO_EXACT_POOL=1 makes the column pool allocate exact sizes"
+  ]
+}

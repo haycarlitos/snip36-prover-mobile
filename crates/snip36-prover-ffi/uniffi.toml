@@ -1,0 +1,11 @@
+# Binding names. The Kotlin package and the Swift module are what Kamui's keychain app, Bramble
+# and Chipi import; the FFI module name must match the header the Swift bindings import.
+
+[bindings.kotlin]
+package_name = "org.snip36.prover"
+cdylib_name = "snip36_prover"
+
+[bindings.swift]
+module_name = "Snip36Prover"
+ffi_module_name = "snip36_proverFFI"
+ffi_module_filename = "snip36_proverFFI"
