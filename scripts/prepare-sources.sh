@@ -40,16 +40,19 @@ if [ ! -d "$BUILD/proving/.git" ]; then
 fi
 src="$BUILD/proving"
 [ "$(git -C "$src" rev-parse HEAD)" = "$PROVING_REV" ] || { echo "build/proving is not at $PROVING_REV" >&2; exit 1; }
+# What the patched tree must have been built from: the pins, the local patches and this script.
+# The patches stack on the same files, so reverse-applying each one alone cannot prove they are
+# all present; a stamp written after patching does.
+STAMP="$(cat "$ROOT/pins.json" "$ROOT"/patches/proving/*.patch "$0" | python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')"
 if [ -n "$(git -C "$src" status --porcelain)" ]; then
-  # Already patched by an earlier run: every patch must be present (reverse-applying it cleanly
-  # proves that), or this run must not go on with a half-patched tree.
-  for p in "$PATCH" "$ROOT"/patches/proving/*.patch; do
-    git -C "$src" apply --check -R "$p" 2>/dev/null || {
-      echo "build/proving has local changes but $(basename "$p") is not applied; delete the directory and run again" >&2
-      exit 1
-    }
-  done
-  echo "build/proving already patched; checked all patches are applied" >&2
+  # Already patched by an earlier run (or restored from a cache): accept it only if it was
+  # patched from exactly these inputs; anything else is a half-patched or stale tree.
+  if [ "$(cat "$src/.snip36-patched" 2>/dev/null)" = "$STAMP" ]; then
+    echo "build/proving already patched from the current pins and patches" >&2
+  else
+    echo "build/proving has local changes that do not match the current pins and patches; delete the directory and run again" >&2
+    exit 1
+  fi
 else
   git -C "$src" apply "$PATCH"
   # Our own portability and memory patches on top (see patches/proving/README.md).
@@ -67,6 +70,7 @@ codegen-units = 1
 panic = "abort"
 overflow-checks = false
 EOF
+  echo "$STAMP" > "$src/.snip36-patched"
 fi
 mkdir -p "$src/crates/privacy_prove/examples"
 cp "$ROOT/spike/spike_phone.rs" "$src/crates/privacy_prove/examples/spike_phone.rs"
