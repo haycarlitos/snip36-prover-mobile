@@ -10,6 +10,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
     paths-ignore: ['results/**', 'docs/**', '**.md', 'LICENSE']
   pull_request:
     paths-ignore: ['results/**', 'docs/**', '**.md', 'LICENSE']
@@ -134,3 +135,51 @@ jobs:
           name: ios-${{ github.sha }}
           path: out/ios
           retention-days: 14
+
+  release:
+    name: GitHub release with the built libraries
+    # A v* tag: the three builds above attach their output to a release of the same name.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [host, android, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: dist
+      - name: Package
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME}"
+          mkdir -p out
+          (cd "dist/android-${GITHUB_SHA}" && zip -qr "../../out/snip36-prover-mobile-${v}-android.zip" .)
+          (cd "dist/ios-${GITHUB_SHA}" && zip -qr --symlinks "../../out/snip36-prover-mobile-${v}-ios.zip" .)
+          (cd "dist/bindings-${GITHUB_SHA}" && zip -qr "../../out/snip36-prover-mobile-${v}-bindings.zip" .)
+          cp pins.json "out/pins-${v}.json"
+          (cd out && sha256sum * > SHA256SUMS)
+          rev=$(python3 -c "import json; print(json.load(open('pins.json'))['proving']['rev'][:12])")
+          patch=$(python3 -c "import json; print(json.load(open('pins.json'))['low_memory_patch']['release'])")
+          tc=$(python3 -c "import json; print(json.load(open('pins.json'))['proving']['toolchain'])")
+          hash=$(python3 -c "import json; print(json.load(open('pins.json'))['fixtures']['stock_v2_proof_sha256']['strk20-transfer'])")
+          cat > notes.md <<EOF
+          The SNIP-36 recursive prover as an in-process library for Android (arm64-v8a) and iOS (device and simulator), with UniFFI bindings.
+
+          Built from \`starkware-libs/proving\` at \`$rev\` with the low-memory patch \`$patch\` from \`snip-36-prover-backend\` and the two local patches in \`patches/proving/\`. Toolchain \`$tc\`.
+
+          Proofs are byte-identical to the stock prover: this run proved \`strk20-transfer.pie.zip\` on the host and got \`$hash\`.
+
+          Files:
+          - \`snip36-prover-mobile-$v-android.zip\`: \`jniLibs/arm64-v8a/libsnip36_prover.so\` (16 KB page aligned) and the Kotlin bindings.
+          - \`snip36-prover-mobile-$v-ios.zip\`: \`Snip36ProverFFI.xcframework\` (ios-arm64, ios-arm64-simulator) and \`Snip36Prover.swift\`.
+          - \`snip36-prover-mobile-$v-bindings.zip\`: Kotlin and Swift bindings generated from the host library.
+          - \`pins-$v.json\`, \`SHA256SUMS\`.
+
+          Measurements on real devices are in \`results/README.md\`; the write-up for kamui#44 step 3 in \`docs/kamui44-step3.md\`.
+          EOF
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md out/*
