@@ -1,0 +1,132 @@
+# Builds the library, checks it the way the scripts do, and gates on the stock proof hash.
+#
+# Cost model: GitHub-hosted standard runners are free for public repositories, so the budget is
+# wall-clock time, not money. The expensive part is compiling the pinned prover (stwo and the
+# circuit crates), so: one toolchain, caches for cargo's registry and target (saved from main
+# only, so pull requests do not evict them), the prover checkout cached by its pin, documentation
+# and result-only changes skipped, and the macOS job only on main and on request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['results/**', 'docs/**', '**.md', 'LICENSE']
+  pull_request:
+    paths-ignore: ['results/**', 'docs/**', '**.md', 'LICENSE']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # The runner's rustup reads rust-toolchain.toml; prepare-sources.sh installs the pin if missing.
+  RUSTUP_MAX_RETRIES: 10
+
+jobs:
+  host:
+    name: Host build, lints, stock proof hash
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Cache the pinned prover sources
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: proving-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'scripts/prepare-sources.sh') }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: host-${{ hashFiles('pins.json', 'patches/proving/*.patch') }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Prepare the prover sources at the pin
+        run: scripts/prepare-sources.sh
+      - name: Format
+        run: cargo fmt -p snip36-prover-core -p snip36-prover-ffi -- --check
+      - name: Clippy
+        run: cargo clippy --locked --profile phone -p snip36-prover-core -p snip36-prover-ffi -- -D warnings
+      - name: Build the library, the example and the binding generator
+        run: |
+          cargo build --locked --profile phone -p snip36-prover-core --example prove_fixture
+          cargo build --locked --profile phone -p snip36-prover-ffi --lib --features cli --bin uniffi-bindgen
+      - name: Generate the Kotlin and Swift bindings from the host library
+        run: |
+          target/phone/uniffi-bindgen generate --no-format --library target/phone/libsnip36_prover.so --language kotlin --out-dir out/ci/kotlin
+          target/phone/uniffi-bindgen generate --no-format --library target/phone/libsnip36_prover.so --language swift --out-dir out/ci/swift
+          ls -R out/ci | sed 's/^/  /'
+      - name: Prove the public transfer fixture and compare with the stock hash
+        run: |
+          fixture=build/backend/vendor/low-memory-prover/check/fixtures/strk20-transfer.pie.zip
+          target/phone/examples/prove_fixture "$fixture" | tee prove.log
+          expected=$(python3 -c "import json; print(json.load(open('pins.json'))['fixtures']['stock_v2_proof_sha256']['strk20-transfer'])")
+          grep -q "$expected" prove.log || { echo "proof hash differs from the stock prover's ($expected)"; exit 1; }
+          echo "byte-identical to the stock prover"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: bindings-${{ github.sha }}
+          path: out/ci
+          retention-days: 14
+
+  android:
+    name: Android library (arm64-v8a, 16 KB pages)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: proving-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'scripts/prepare-sources.sh') }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: android-${{ hashFiles('pins.json', 'patches/proving/*.patch') }}
+          cache-directories: target-android
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: scripts/prepare-sources.sh
+      - name: cargo-ndk
+        run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Build libsnip36_prover.so and the Kotlin bindings
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: scripts/build-android-lib.sh | tee android-build.log
+      - name: Every LOAD segment must be 16 KB aligned and the UniFFI symbols present
+        run: |
+          grep -q 'LOAD align 0x4000' android-build.log
+          ! grep -E 'LOAD align 0x(1000|2000)\b' android-build.log
+          grep -E 'uniffi symbols: [1-9]' android-build.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: android-${{ github.sha }}
+          path: out/android
+          retention-days: 14
+
+  ios:
+    name: iOS XCFramework (device and simulator)
+    # macOS runners are free for public repositories too, but slower to schedule: main and manual only.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: proving-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'scripts/prepare-sources.sh') }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: ios-${{ hashFiles('pins.json', 'patches/proving/*.patch') }}
+          cache-directories: target-ios
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: scripts/prepare-sources.sh
+      - name: Build Snip36ProverFFI.xcframework and the Swift bindings
+        run: scripts/build-ios-lib.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ios-${{ github.sha }}
+          path: out/ios
+          retention-days: 14

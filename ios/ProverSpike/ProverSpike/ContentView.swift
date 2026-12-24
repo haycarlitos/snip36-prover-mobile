@@ -58,7 +58,8 @@ struct ContentView: View {
         exactPool = e
         fixture = f
         runner.note("launch arguments: \(ProcessInfo.processInfo.arguments.dropFirst().joined(separator: " "))")
-        runner.run(fixture: f, threads: t, exactPool: e)
+        // Script-driven runs start from a clean Documents and consume a pushed PIE (-consumePie 1).
+        runner.run(fixture: f, threads: t, exactPool: e, consumePie: d.bool(forKey: "consumePie"), clearResults: true)
     }
 
     private func row(_ k: String, _ v: String) -> some View {

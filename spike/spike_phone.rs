@@ -6,7 +6,7 @@
 //   spike_phone prove PIE_ZIP EXPECTED_OUTPUT_JSON OUTPUT_DIR
 //   spike_phone verify PROOF_BIN EXPECTED_OUTPUT_JSON OUTPUT_DIR
 //
-// Env: SPIKE_THREADS (rayon threads, default: all cores), SPIKE_SAMPLE_MS (RSS sampling period,
+// Env: STWO_EXACT_POOL=1 (exact-size column pool), SPIKE_THREADS (rayon threads, default: all cores), SPIKE_SAMPLE_MS (RSS sampling period,
 // default 2000), SPIKE_STACK_MB (stack of the proving thread, default 64).
 //
 // Writes OUTPUT_DIR/result.json with wall times per step, the requested heap peak (counting
@@ -305,6 +305,8 @@ fn num_cpus_fallback() -> usize {
 }
 
 fn main() {
+    // STWO_EXACT_POOL=1: exact-size column pool (patch 0002), the knob the measurements name.
+    stwo::prover::mempool::set_exact_pool(std::env::var("STWO_EXACT_POOL").map(|v| v == "1").unwrap_or(false));
     tracing_subscriber::fmt()
         .with_max_level(tracing::Level::INFO)
         .with_timer(tracing_subscriber::fmt::time::uptime())

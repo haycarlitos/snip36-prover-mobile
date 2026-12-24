@@ -9,6 +9,10 @@ plugins {
 val outDir: File = rootDir.resolve("../../out/android")
 val fixtureSource: String? = System.getenv("SNIP36_FIXTURE")
 val fixtureDir = layout.buildDirectory.dir("generated/fixture")
+// The stock proof hash of the bundled fixture comes from pins.json, the single source of it.
+val stockTransferSha256: String = Regex("\"strk20-transfer\":\\s*\"([0-9a-f]{64})\"")
+    .find(rootDir.resolve("../../pins.json").readText())?.groupValues?.get(1)
+    ?: error("pins.json has no strk20-transfer proof hash")
 
 val copyFixture by tasks.registering(Copy::class) {
     onlyIf("SNIP36_FIXTURE is set") { fixtureSource != null }
@@ -28,6 +32,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
+        buildConfigField("String", "EXPECTED_TRANSFER_SHA256", "\"$stockTransferSha256\"")
     }
 
     buildTypes {
@@ -48,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

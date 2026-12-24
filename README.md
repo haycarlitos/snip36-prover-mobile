@@ -60,7 +60,7 @@ What the numbers say:
   the phone builds must reproduce. `scripts/prepare-sources.sh` refuses a patch whose hash differs.
 - [`patches/proving/`](patches/proving/README.md) holds the two patches of this repository on top
   of that: `madvise` and `malloc_trim` compiled for `target_os = "android"` (the backend's patch
-  only covered `linux`), and an exact-size column pool behind an environment variable. Neither
+  only covered `linux`), and an exact-size column pool behind a runtime switch. Neither
   changes a proof byte; the browser prover shipped the same pool change as v2.0.1
   (snip-36-prover-wasm#48).
 - Every run in `results/` records the proof's SHA-256 next to the stock one.

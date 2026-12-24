@@ -58,7 +58,11 @@ pub struct ProveOptions {
 
 impl Default for ProveOptions {
     fn default() -> Self {
-        Self { threads: 0, exact_pool: true, stack_mib: 64 }
+        Self {
+            threads: 0,
+            exact_pool: true,
+            stack_mib: 64,
+        }
     }
 }
 
@@ -99,7 +103,11 @@ pub fn prepare() -> Result<(), ProverError> {
 #[uniffi::export]
 pub fn prove_pie(pie_zip: Vec<u8>, options: ProveOptions) -> Result<ProofResult, ProverError> {
     let opts = core::ProveOptions {
-        threads: if options.threads == 0 { None } else { Some(options.threads as usize) },
+        threads: if options.threads == 0 {
+            None
+        } else {
+            Some(options.threads as usize)
+        },
         exact_pool: options.exact_pool,
         stack_bytes: (options.stack_mib.max(8) as usize) << 20,
     };
@@ -130,7 +138,11 @@ pub fn peak_rss_bytes() -> u64 {
     }
     let maxrss = ru.ru_maxrss as u64;
     // Apple reports bytes, Linux and Android kilobytes.
-    if cfg!(any(target_os = "ios", target_os = "macos")) { maxrss } else { maxrss * 1024 }
+    if cfg!(any(target_os = "ios", target_os = "macos")) {
+        maxrss
+    } else {
+        maxrss * 1024
+    }
 }
 
 /// Memory the OS still allows this process to allocate before it is killed, in bytes.
@@ -156,9 +168,14 @@ fn available_memory_impl() -> u64 {
     std::fs::read_to_string("/proc/meminfo")
         .ok()
         .and_then(|s| {
-            s.lines().find(|l| l.starts_with("MemAvailable:")).and_then(|l| {
-                l.split_whitespace().nth(1).and_then(|k| k.parse::<u64>().ok()).map(|k| k * 1024)
-            })
+            s.lines()
+                .find(|l| l.starts_with("MemAvailable:"))
+                .and_then(|l| {
+                    l.split_whitespace()
+                        .nth(1)
+                        .and_then(|k| k.parse::<u64>().ok())
+                        .map(|k| k * 1024)
+                })
         })
         .unwrap_or(0)
 }
@@ -168,11 +185,14 @@ fn available_memory_impl() -> u64 {
     0
 }
 
-/// The prover revision and circuit this library was built from (from `pins.json`).
+/// The library version and the prover it was built from: the `starkware-libs/proving` revision
+/// and the low-memory patch release, both read from `pins.json` by `build.rs`.
 #[uniffi::export]
 pub fn version() -> String {
     format!(
-        "snip36-prover-mobile {} / starkware-libs/proving 9ec459a7 + low-memory v2 + exact pool",
-        env!("CARGO_PKG_VERSION")
+        "snip36-prover-mobile {} / starkware-libs/proving {} + low-memory {} + exact-pool switch",
+        env!("CARGO_PKG_VERSION"),
+        env!("SNIP36_PROVING_REV"),
+        env!("SNIP36_LOW_MEMORY_RELEASE")
     )
 }

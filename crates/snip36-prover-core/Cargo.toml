@@ -9,6 +9,7 @@ repository.workspace = true
 [dependencies]
 privacy-prove.workspace = true
 privacy-circuit-verify.workspace = true
+stwo.workspace = true
 cairo-vm.workspace = true
 starknet-types-core.workspace = true
 rayon.workspace = true

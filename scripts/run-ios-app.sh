@@ -23,8 +23,8 @@ DEV="${SNIP36_IOS_DEVICE:-$(xcrun devicectl list devices --hide-headers 2>/dev/n
 OUT="$ROOT/results/$NAME"; mkdir -p "$OUT/raw"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
-# Start from an empty Documents so the only result-*.json is this run's.
-mkdir -p "$TMP/empty"
+# The app deletes old result-*.json when it autostarts; the listing below is a second guard
+# (it may fail transiently, which is why the app's own cleanup is the one that counts).
 xcrun devicectl device copy from --device "$DEV" --domain-type appDataContainer --domain-identifier "$BUNDLE" \
   --source Documents --destination "$TMP/before" >/dev/null 2>&1 || true
 before=$(find "$TMP/before" -name 'result-*.json' 2>/dev/null | xargs -n1 basename 2>/dev/null | sort || true)
@@ -42,7 +42,7 @@ fi
 
 rm -f "$TMP/after/progress.json"
 xcrun devicectl device process launch --device "$DEV" --terminate-existing "$BUNDLE" -- \
-  -autostart 1 -threads "$THREADS" -exact "$EXACT" -fixture "$FIXTURE" >/dev/null
+  -autostart 1 -threads "$THREADS" -exact "$EXACT" -fixture "$FIXTURE" -consumePie "$([ -n "${SNIP36_PIE:-}" ] && echo 1 || echo 0)" >/dev/null
 start=$(date +%s); misses=0
 # One thread on a slow phone can take several minutes: SNIP36_TIMEOUT_S bounds the wait (default 600).
 for _ in $(seq 1 $(( ${SNIP36_TIMEOUT_S:-600} / 5 ))); do
@@ -82,10 +82,13 @@ PY
 done
 [ -f "$OUT/result.json" ] || { echo "$NAME: timed out waiting for the result" >&2; exit 3; }
 xcrun devicectl device info details --device "$DEV" 2>/dev/null > "$OUT/device.txt" || true
-python3 -I - "$OUT/result.json" "$NAME" <<'PY'
+python3 -I - "$OUT/result.json" "$NAME" "$ROOT/pins.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
-ok = r["proofSha256"] == "d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54"
+if r.get("error"):
+    print(f'{sys.argv[2]}: the proof FAILED in the app: {r["error"]} (pie={r.get("fixture")}.pie.zip from {r.get("pieSource")})')
+    sys.exit(4)
+ok = r["proofSha256"] == json.load(open(sys.argv[3]))["fixtures"]["stock_v2_proof_sha256"]["strk20-transfer"]
 print(f'{sys.argv[2]}: threads={r["threads"] or "all"} exact={r["exactPool"]} prove={r["proveMs"]/1000:.1f}s '
       f'verify={r["verifyMs"]}ms peak_footprint={r["footprintPeak"]/1e9:.2f}GB avail_start={r["availableAtStart"]/1e9:.2f}GB '
       f'thermal_end={r["thermalAtEnd"]} stock_hash={"yes" if ok else "NO"} '

@@ -46,7 +46,7 @@ proof bytes (checked against the stock hash on every run).
 | `SPIKE_TASKSET` (script) | script | `taskset MASK` before the binary; `fc` = cores 2-7 of an 8 Gen 3 |
 | `SPIKE_DECAY=0` | spike, Android only | Bionic `mallopt(M_DECAY_TIME, 0)`: free pages go back at once |
 | `SPIKE_PURGE=1` | spike, Android only | Bionic `mallopt(M_PURGE, 0)` on every sampler tick |
-| `STWO_EXACT_POOL=1` | stwo mempool (patch 0002) | column pool allocates exact sizes, no reserved capacity |
+| `STWO_EXACT_POOL=1` | spike, through `stwo::prover::mempool::set_exact_pool` (patch 0002) | column pool allocates exact sizes, no reserved capacity |
 | build `0001-android-madvise` | stwo column.rs | `madvise` and `trim_heap` compiled for `target_os = "android"` too |
 | build `RUSTFLAGS=-C target-cpu=cortex-x4` | rustc | SoC-tuned code, to measure time headroom only. Plain `cortex-x4` dies with SIGILL on the 8 Gen 3 (the CPU name implies SVE2 and MTE, which Qualcomm's part lacks); subtract them: `-C target-feature=-sve,-sve2,-sve2-aes,-sve2-bitperm,-sve2-sha3,-sve2-sm4,-mte`. A shipping library stays on the generic `aarch64-linux-android` baseline (NEON) |
 

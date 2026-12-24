@@ -41,7 +41,15 @@ fi
 src="$BUILD/proving"
 [ "$(git -C "$src" rev-parse HEAD)" = "$PROVING_REV" ] || { echo "build/proving is not at $PROVING_REV" >&2; exit 1; }
 if [ -n "$(git -C "$src" status --porcelain)" ]; then
-  echo "build/proving already has local changes; leaving them (delete the directory to start over)" >&2
+  # Already patched by an earlier run: every patch must be present (reverse-applying it cleanly
+  # proves that), or this run must not go on with a half-patched tree.
+  for p in "$PATCH" "$ROOT"/patches/proving/*.patch; do
+    git -C "$src" apply --check -R "$p" 2>/dev/null || {
+      echo "build/proving has local changes but $(basename "$p") is not applied; delete the directory and run again" >&2
+      exit 1
+    }
+  done
+  echo "build/proving already patched; checked all patches are applied" >&2
 else
   git -C "$src" apply "$PATCH"
   # Our own portability and memory patches on top (see patches/proving/README.md).

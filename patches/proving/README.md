@@ -8,10 +8,12 @@ changes the proof: every run in `results/` with them is byte-identical to the st
   Android's `target_os` is `android`, so on a phone all of them compiled to no-ops. This patch
   compiles them for Android too and uses Bionic's `mallopt(M_PURGE, 0)` as `trim_heap`. Measured
   effect on the S24 Ultra: none on peak memory (the peak is live data, not retained free pages).
-- `0002-exact-pool-env.patch`: `STWO_EXACT_POOL=1` makes the column pool allocate exact sizes
-  instead of reserving capacity for the next size. The browser port does the same unconditionally
+- `0002-exact-pool-switch.patch`: `stwo::prover::mempool::set_exact_pool(true)` makes the column
+  pool allocate exact sizes instead of reserving capacity for the next size (an `AtomicBool` read
+  on every allocation, so a host sets it per proof; the spike binary maps `STWO_EXACT_POOL=1` to it). The browser port does the same unconditionally
   (`wasm-pool.patch`), because Wasm has no untouched pages. On Android the reserve is not free
   either: resident peak fell from 3.66 GB to 2.75 GB on strk20-transfer, same bytes, same time.
   Likely cause (not verified in Scudo's source): Bionic's allocator zero-fills large `calloc`
   blocks it serves from its secondary cache, which touches the whole reserve. This is a
-  measurement knob; a library would make it a build or runtime option of `stwo`.
+  runtime option of `stwo`; the browser prover shipped the same change unconditionally as v2.0.1
+  (`snip-36-prover-wasm#48`, gated on `target_family = "wasm"`).

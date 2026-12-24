@@ -36,8 +36,8 @@ class ProverService : Service() {
         const val EXTRA_FIXTURE = "fixture"
         const val EXTRA_VARIANT = "variant"
         const val CHANNEL = "prover"
-        /** Stock V2 proof of strk20-transfer.pie.zip (pins.json). */
-        const val EXPECTED_TRANSFER_SHA256 = "d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54"
+        /** Stock V2 proof of strk20-transfer.pie.zip, read from pins.json by Gradle. */
+        const val EXPECTED_TRANSFER_SHA256 = BuildConfig.EXPECTED_TRANSFER_SHA256
     }
 
     @Volatile private var working = false

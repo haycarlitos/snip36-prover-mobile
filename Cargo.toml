@@ -14,15 +14,18 @@ repository = "https://github.com/haycarlitos/snip36-prover-mobile"
 # scripts/prepare-sources.sh. Same versions as its own workspace so the proofs stay byte-identical.
 privacy-prove = { path = "build/proving/crates/privacy_prove" }
 privacy-circuit-verify = { path = "build/proving/crates/privacy_circuit_verify" }
+stwo = { path = "build/proving/crates/stwo", features = ["parallel"] }
 cairo-vm = { version = "4.0.2", default-features = false }
 starknet-types-core = { version = "=0.2.4" }
 rayon = "1.10.0"
 thiserror = "2"
 
-# The build profile kkrt-labs/cairo-mobile ships on iOS and Android.
+# The build profile kkrt-labs/cairo-mobile ships on iOS and Android, except for panics: this is a
+# library inside someone else's app, so a prover panic unwinds to prove_pie and comes back as
+# ProverError::Panicked instead of killing the host process (UniFFI also catches unwinds).
 [profile.phone]
 inherits = "release"
 lto = "thin"
 codegen-units = 1
-panic = "abort"
+panic = "unwind"
 overflow-checks = false

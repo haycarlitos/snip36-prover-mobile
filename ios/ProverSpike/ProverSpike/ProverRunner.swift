@@ -36,6 +36,9 @@ final class ProverRunner: ObservableObject {
         let pieSource: String
         let pieSha256: String
         let samples: [Sample]
+        /// Set when the proof failed while the process stayed alive; the other fields are then
+        /// zero or empty. A Jetsam kill writes nothing (see progress.json).
+        let error: String?
     }
 
     @Published var status = "idle"
@@ -56,8 +59,15 @@ final class ProverRunner: ObservableObject {
 
     func note(_ line: String) { append(line) }
 
-    func run(fixture: String, threads: UInt32, exactPool: Bool) {
+    /// `consumePie`: delete Documents/<fixture>.pie.zip after reading it (a script-pushed PIE must
+    /// not shadow the bundled fixture of the same name in later runs). Autostart also removes old
+    /// result files first, so a run's result is never mistaken for an earlier one.
+    func run(fixture: String, threads: UInt32, exactPool: Bool, consumePie: Bool = false, clearResults: Bool = false) {
         guard !running else { return }
+        if clearResults, let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+           let old = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+            for f in old where f.lastPathComponent.hasPrefix("result-") { try? FileManager.default.removeItem(at: f) }
+        }
         // A PIE copied into Documents (scripts/run-ios-app.sh with SNIP36_PIE, or devicectl copy to)
         // wins over a bundled fixture of the same name, so any PIE is measured without a rebuild.
         let inDocuments = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
@@ -76,6 +86,7 @@ final class ProverRunner: ObservableObject {
             status = "could not read \(url.lastPathComponent)"
             return
         }
+        if consumePie && pieSource == "documents" { try? FileManager.default.removeItem(at: url) }
         let pieSha256 = SHA256.hash(data: pie).map { String(format: "%02x", $0) }.joined()
         running = true
         samples = []
@@ -155,6 +166,17 @@ final class ProverRunner: ObservableObject {
         case .failure(let e):
             status = "failed: \(e)"
             append(status)
+            // Leave a result behind so the script stops waiting and records the failure.
+            save(Result(
+                device: UIDevice.current.model + " " + modelIdentifier(),
+                system: UIDevice.current.systemName + " " + UIDevice.current.systemVersion,
+                physicalMemory: DeviceMemory.physicalMemory, availableAtStart: availableAtStart,
+                threads: threads, exactPool: exactPool, pieSteps: 0, precomputesMs: 0, proveMs: 0, verifyMs: 0,
+                proofSha256: "", proofLen: 0, headerHex: "",
+                footprintPeak: DeviceMemory.footprint().peak, thermalAtEnd: DeviceMemory.thermalState(),
+                launchArguments: Array(ProcessInfo.processInfo.arguments.dropFirst()),
+                fixture: fixture, pieSource: pieSource, pieSha256: pieSha256, samples: samples,
+                error: "\(e)"))
         case .success(let (r, verifyMs)):
             let sha = SHA256.hash(data: r.proof).map { String(format: "%02x", $0) }.joined()
             let hdr = r.proof.prefix(Int(headerLen())).map { String(format: "%02x", $0) }.joined()
@@ -167,7 +189,8 @@ final class ProverRunner: ObservableObject {
                 proofSha256: sha, proofLen: r.proof.count, headerHex: hdr,
                 footprintPeak: DeviceMemory.footprint().peak, thermalAtEnd: DeviceMemory.thermalState(),
                 launchArguments: Array(ProcessInfo.processInfo.arguments.dropFirst()),
-                fixture: fixture, pieSource: pieSource, pieSha256: pieSha256, samples: samples)
+                fixture: fixture, pieSource: pieSource, pieSha256: pieSha256, samples: samples,
+                error: nil)
             lastResult = result
             status = "proved in \(r.proveMs) ms, verified in \(verifyMs) ms"
             append(status)

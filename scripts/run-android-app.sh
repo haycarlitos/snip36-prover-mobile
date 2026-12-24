@@ -42,7 +42,9 @@ ensure_device() {
 }
 ensure_device
 mkdir -p "$OUT/raw"
-for _ in 1 2 3; do adb install -r -g "$APK" 2>&1 | grep -q Success && break; ensure_device; done
+installed=0
+for _ in 1 2 3; do adb install -r -g "$APK" 2>&1 | grep -q Success && { installed=1; break; }; ensure_device; done
+[ "$installed" = 1 ] || { echo "adb install failed three times; not measuring the copy already on the phone" >&2; exit 1; }
 adb shell "rm -f $DEVDIR/result-*.json" 2>/dev/null || true
 if [ -n "${SNIP36_PIE:-}" ]; then
   [ -f "$SNIP36_PIE" ] || { echo "SNIP36_PIE=$SNIP36_PIE is not a file" >&2; exit 1; }
@@ -58,7 +60,11 @@ echo "proof started in app ($THREADS threads, exact $EXACT, $FIXTURE); waiting f
 # System-wide samples while it runs, like the shell spike: MemAvailable, the app's oom_score_adj,
 # the prime core's clock, thermal status, and whether lmkd killed anything.
 : > "$OUT/raw/system-samples.txt"
+# Removes a PIE pushed with SNIP36_PIE so it does not shadow the bundled fixture in later runs.
+cleanup_pie() { [ -n "${SNIP36_PIE:-}" ] && adb shell "rm -f $DEVDIR/$FIXTURE" >/dev/null 2>&1 || true; }
 for _ in $(seq 1 400); do
+  # A Wi-Fi debugging drop must not read as the app dying: reconnect before concluding anything.
+  adb get-state >/dev/null 2>&1 || ensure_device || true
   if adb shell "ls $DEVDIR/result-*.json" >/dev/null 2>&1; then break; fi
   pid="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
   adb shell "echo t=\$(date +%s) avail=\$(grep MemAvailable /proc/meminfo | awk '{print \$2}') \
@@ -69,7 +75,9 @@ for _ in $(seq 1 400); do
     >> "$OUT/raw/system-samples.txt" 2>/dev/null || true
   sleep 1
 done
+ensure_device || true
 if ! adb shell "ls $DEVDIR/result-*.json" >/dev/null 2>&1; then
+  cleanup_pie
   echo "no result after the wait: the process may have been killed" >&2
   adb shell "pidof $PKG || echo 'process gone'" >&2
   adb logcat -d -s lmkd ActivityManager:I 2>/dev/null | grep -i "kill\|$PKG" | tail -20 > "$OUT/raw/logcat-kill.txt" || true
@@ -77,6 +85,7 @@ if ! adb shell "ls $DEVDIR/result-*.json" >/dev/null 2>&1; then
 fi
 ensure_device
 adb pull "$(adb shell "ls $DEVDIR/result-*.json" | tr -d '\r' | head -1)" "$OUT/result.json" >/dev/null
+cleanup_pie
 adb logcat -d -s lmkd:V 2>/dev/null | tail -20 > "$OUT/raw/lmkd.txt" || true
 python3 - "$OUT/result.json" <<'PY'
 import json, sys

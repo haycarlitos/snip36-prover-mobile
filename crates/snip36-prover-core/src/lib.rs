@@ -12,7 +12,9 @@ use std::time::Instant;
 
 use cairo_vm::vm::runners::cairo_pie::CairoPie;
 use privacy_circuit_verify::{PrivacyProofOutput, verify_recursive_circuit};
-use privacy_prove::{RecursiveProverPrecomputes, prepare_recursive_prover_precomputes, privacy_recursive_prove};
+use privacy_prove::{
+    RecursiveProverPrecomputes, prepare_recursive_prover_precomputes, privacy_recursive_prove,
+};
 use starknet_types_core::felt::Felt;
 
 /// The first 35 bytes of a proof: the circuit header the relay matches against the circuits it
@@ -40,7 +42,8 @@ pub struct ProveOptions {
     pub threads: Option<usize>,
     /// Allocate columns at their exact size instead of reserving capacity for the next size.
     /// Measured on a Galaxy S24 Ultra: resident peak 2.75 GB instead of 3.66 GB, same time, same
-    /// bytes. Needs the `0002-exact-pool-env` patch; without it the flag is ignored.
+    /// bytes. Set per proof through `stwo::prover::mempool::set_exact_pool` (patch
+    /// `0002-exact-pool-switch`); the browser prover does the same unconditionally since v2.0.1.
     pub exact_pool: bool,
     /// Stack of the thread the proof runs on. iOS gives the main thread 1 MiB; never prove there.
     pub stack_bytes: usize,
@@ -48,7 +51,11 @@ pub struct ProveOptions {
 
 impl Default for ProveOptions {
     fn default() -> Self {
-        Self { threads: None, exact_pool: true, stack_bytes: 64 << 20 }
+        Self {
+            threads: None,
+            exact_pool: true,
+            stack_bytes: 64 << 20,
+        }
     }
 }
 
@@ -79,8 +86,13 @@ const WORKER_STACK: usize = 16 << 20;
 /// thread count is per call and nothing here touches rayon's global pool. The calling thread joins
 /// the pool (`use_current_thread`), so the serial parts of the prover run on it: callers give it a
 /// large stack.
-fn with_pool<R: Send>(threads: Option<usize>, f: impl FnOnce() -> R + Send) -> Result<R, ProverError> {
-    let mut b = rayon::ThreadPoolBuilder::new().stack_size(WORKER_STACK).use_current_thread();
+fn with_pool<R: Send>(
+    threads: Option<usize>,
+    f: impl FnOnce() -> R + Send,
+) -> Result<R, ProverError> {
+    let mut b = rayon::ThreadPoolBuilder::new()
+        .stack_size(WORKER_STACK)
+        .use_current_thread();
     if let Some(t) = threads {
         b = b.num_threads(t.max(1));
     }
@@ -94,7 +106,8 @@ fn precomputes_locked() -> Result<Arc<RecursiveProverPrecomputes>, ProverError> 
     if let Some(p) = guard.as_ref() {
         return Ok(p.clone());
     }
-    let p = prepare_recursive_prover_precomputes().map_err(|e| ProverError::Precomputes(e.to_string()))?;
+    let p = prepare_recursive_prover_precomputes()
+        .map_err(|e| ProverError::Precomputes(e.to_string()))?;
     *guard = Some(p.clone());
     Ok(p)
 }
@@ -108,11 +121,9 @@ pub fn prepare() -> Result<Arc<RecursiveProverPrecomputes>, ProverError> {
 
 /// Proves a Cairo PIE (zip bytes) on a dedicated thread with a large stack and its own rayon pool.
 pub fn prove_pie(pie_zip: &[u8], opts: &ProveOptions) -> Result<ProofResult, ProverError> {
-    if opts.exact_pool {
-        // Read once by the patched stwo pool on its first allocation.
-        // SAFETY: set before any prover thread exists; the host calls this from one thread.
-        unsafe { std::env::set_var("STWO_EXACT_POOL", "1") };
-    }
+    // A process-wide switch read on every pool allocation, so each proof gets the mode it asked
+    // for. Proofs do not run concurrently in one process (the precomputes lock serializes them).
+    stwo::prover::mempool::set_exact_pool(opts.exact_pool);
     let pie = CairoPie::from_bytes(pie_zip).map_err(|e| ProverError::InvalidPie(e.to_string()))?;
     let pie_steps = pie.execution_resources.n_steps;
     let threads = opts.threads;
@@ -126,7 +137,8 @@ pub fn prove_pie(pie_zip: &[u8], opts: &ProveOptions) -> Result<ProofResult, Pro
                 let pre = precomputes_locked()?;
                 let precomputes_ms = t0.elapsed().as_millis() as u64;
                 let t1 = Instant::now();
-                let out = privacy_recursive_prove(pie, pre).map_err(|e| ProverError::Prove(e.to_string()))?;
+                let out = privacy_recursive_prove(pie, pre)
+                    .map_err(|e| ProverError::Prove(e.to_string()))?;
                 Ok::<_, ProverError>((out, precomputes_ms, t1.elapsed().as_millis() as u64))
             })?
         })
@@ -134,7 +146,11 @@ pub fn prove_pie(pie_zip: &[u8], opts: &ProveOptions) -> Result<ProofResult, Pro
     let (out, precomputes_ms, prove_ms) = handle.join().map_err(|_| ProverError::Panicked)??;
     Ok(ProofResult {
         proof: out.proof,
-        output_preimage: out.output_preimage.iter().map(|f: &Felt| format!("{f:#x}")).collect(),
+        output_preimage: out
+            .output_preimage
+            .iter()
+            .map(|f: &Felt| format!("{f:#x}"))
+            .collect(),
         pie_steps,
         precomputes_ms,
         prove_ms,
@@ -147,6 +163,9 @@ pub fn verify(proof: &[u8], output_preimage: &[String]) -> Result<(), ProverErro
         .iter()
         .map(|s| Felt::from_hex(s).map_err(|e| ProverError::Verify(e.to_string())))
         .collect::<Result<Vec<_>, _>>()?;
-    let po = PrivacyProofOutput { proof: proof.to_vec(), output_preimage: felts };
+    let po = PrivacyProofOutput {
+        proof: proof.to_vec(),
+        output_preimage: felts,
+    };
     verify_recursive_circuit(&po).map_err(|e| ProverError::Verify(e.to_string()))
 }

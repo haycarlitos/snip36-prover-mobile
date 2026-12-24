@@ -24,6 +24,6 @@
     "Cargo.toml: [profile.phone] inherits release, lto thin, codegen-units 1, panic abort",
     "Cargo.lock: one line, rayon listed under privacy-prove",
     "patches/proving/0001-android-madvise.patch: madvise and trim_heap (mallopt M_PURGE) compiled for target_os android",
-    "patches/proving/0002-exact-pool-env.patch: STWO_EXACT_POOL=1 makes the column pool allocate exact sizes"
+    "patches/proving/0002-exact-pool-switch.patch: stwo::prover::mempool::set_exact_pool(bool) makes the column pool allocate exact sizes"
   ]
 }
