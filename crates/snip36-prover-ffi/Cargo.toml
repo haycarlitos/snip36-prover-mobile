@@ -1,0 +1,31 @@
+[package]
+name = "snip36-prover-ffi"
+description = "UniFFI surface of snip36-prover-core for Swift (iOS) and Kotlin (Android)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+# Kotlin loads the cdylib through JNA; iOS links the staticlib into an XCFramework.
+# The library file is libsnip36_prover.{so,a,dylib}; uniffi.toml names it the same.
+name = "snip36_prover"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+# Host-only binding generator: cargo run -p snip36-prover-ffi --bin uniffi-bindgen -- generate ...
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[features]
+default = []
+cli = ["uniffi/cli"]
+
+[dependencies]
+snip36-prover-core = { path = "../snip36-prover-core" }
+# The version Bramble's mobile apps already carry (starknet-innovation/bramble mobile/core), so a
+# host that embeds both cores builds one UniFFI runtime.
+uniffi = { version = "=0.31.2" }
+libc = "0.2"
+thiserror.workspace = true

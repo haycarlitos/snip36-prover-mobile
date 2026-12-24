@@ -1,0 +1,260 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 2684585492,
+  "heap_peak_gb": 2.684585492,
+  "hwm_peak_gb": 2.750562304,
+  "hwm_peak_kb": 2686096,
+  "knob_decay": null,
+  "knob_purge": false,
+  "mem_available_min_kb": 4367272,
+  "mem_available_start_kb": 6812772,
+  "mode": "prove",
+  "os": "android",
+  "output_matches_expected": true,
+  "pie_steps": 294915,
+  "precomputes_ms": 54,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 58911,
+  "rss_peak_gb": 2.70901248,
+  "rss_peak_kb": 2645520,
+  "samples": [
+    {
+      "heap_live": 104948,
+      "heap_peak": 106996,
+      "hwm_kb": 5280,
+      "mem_available_kb": 6812772,
+      "rss_kb": 5280,
+      "t_ms": 0
+    },
+    {
+      "heap_live": 1636044463,
+      "heap_peak": 1636050511,
+      "hwm_kb": 1675904,
+      "mem_available_kb": 5303872,
+      "rss_kb": 1675904,
+      "t_ms": 2001
+    },
+    {
+      "heap_live": 2097482250,
+      "heap_peak": 2128952442,
+      "hwm_kb": 2182336,
+      "mem_available_kb": 4846172,
+      "rss_kb": 2152024,
+      "t_ms": 4002
+    },
+    {
+      "heap_live": 1734483701,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5203940,
+      "rss_kb": 1790408,
+      "t_ms": 6186
+    },
+    {
+      "heap_live": 1553500444,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5350112,
+      "rss_kb": 1637408,
+      "t_ms": 8188
+    },
+    {
+      "heap_live": 1561896635,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5336996,
+      "rss_kb": 1645772,
+      "t_ms": 10189
+    },
+    {
+      "heap_live": 1144886001,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5763564,
+      "rss_kb": 1224276,
+      "t_ms": 12340
+    },
+    {
+      "heap_live": 1256037688,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5684588,
+      "rss_kb": 1334496,
+      "t_ms": 14447
+    },
+    {
+      "heap_live": 1176010535,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5760116,
+      "rss_kb": 1256528,
+      "t_ms": 16585
+    },
+    {
+      "heap_live": 1302209511,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 5639316,
+      "rss_kb": 1381540,
+      "t_ms": 18755
+    },
+    {
+      "heap_live": 426522222,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 6502368,
+      "rss_kb": 492948,
+      "t_ms": 20756
+    },
+    {
+      "heap_live": 851242878,
+      "heap_peak": 2135247889,
+      "hwm_kb": 2189072,
+      "mem_available_kb": 6198044,
+      "rss_kb": 808220,
+      "t_ms": 22774
+    },
+    {
+      "heap_live": 2239122140,
+      "heap_peak": 2415336876,
+      "hwm_kb": 2330780,
+      "mem_available_kb": 4867756,
+      "rss_kb": 2158920,
+      "t_ms": 24775
+    },
+    {
+      "heap_live": 2239122868,
+      "heap_peak": 2415336876,
+      "hwm_kb": 2330780,
+      "mem_available_kb": 4856904,
+      "rss_kb": 2158920,
+      "t_ms": 26951
+    },
+    {
+      "heap_live": 2565651208,
+      "heap_peak": 2597108488,
+      "hwm_kb": 2600292,
+      "mem_available_kb": 4455584,
+      "rss_kb": 2568352,
+      "t_ms": 28952
+    },
+    {
+      "heap_live": 2329596324,
+      "heap_peak": 2605500000,
+      "hwm_kb": 2607868,
+      "mem_available_kb": 4676512,
+      "rss_kb": 2335832,
+      "t_ms": 31085
+    },
+    {
+      "heap_live": 2644736188,
+      "heap_peak": 2676193468,
+      "hwm_kb": 2678252,
+      "mem_available_kb": 4367272,
+      "rss_kb": 2645520,
+      "t_ms": 33085
+    },
+    {
+      "heap_live": 2378133900,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4609032,
+      "rss_kb": 2395188,
+      "t_ms": 35086
+    },
+    {
+      "heap_live": 2173198759,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4841616,
+      "rss_kb": 2191704,
+      "t_ms": 37087
+    },
+    {
+      "heap_live": 2185262175,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4823988,
+      "rss_kb": 2196640,
+      "t_ms": 39159
+    },
+    {
+      "heap_live": 2202039479,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4811448,
+      "rss_kb": 2209336,
+      "t_ms": 41313
+    },
+    {
+      "heap_live": 2205710943,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4802756,
+      "rss_kb": 2212660,
+      "t_ms": 43375
+    },
+    {
+      "heap_live": 2205711623,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4798188,
+      "rss_kb": 2223948,
+      "t_ms": 45446
+    },
+    {
+      "heap_live": 2188410575,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4816288,
+      "rss_kb": 2202468,
+      "t_ms": 47448
+    },
+    {
+      "heap_live": 2080232176,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4921336,
+      "rss_kb": 2097320,
+      "t_ms": 49449
+    },
+    {
+      "heap_live": 2183006760,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4816156,
+      "rss_kb": 2197824,
+      "t_ms": 51598
+    },
+    {
+      "heap_live": 2194339896,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4800524,
+      "rss_kb": 2208304,
+      "t_ms": 53723
+    },
+    {
+      "heap_live": 2194340624,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4791188,
+      "rss_kb": 2208304,
+      "t_ms": 55724
+    },
+    {
+      "heap_live": 2147695588,
+      "heap_peak": 2684585492,
+      "hwm_kb": 2686096,
+      "mem_available_kb": 4854656,
+      "rss_kb": 2156760,
+      "t_ms": 57724
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 8,
+  "total_ms": 59279,
+  "variant": "madvise+exact",
+  "verify_ms": 77
+}

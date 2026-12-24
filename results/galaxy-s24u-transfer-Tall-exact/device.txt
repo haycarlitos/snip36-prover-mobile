@@ -1,0 +1,14 @@
+model: SM-S928B
+android: 17 (SDK 37)
+soc: SM8650 qcom
+memtotal_kb: 11350576
+memavailable_kb_start: 5876924
+page_size: 4096
+cores: 0-7
+battery_temp_start:   temperature: 339
+started: 2026-12-23T07:00:54Z
+binary: /Users/carloscastillo/dev/snip36-prover-mobile/build-bin/spike_phone-android-madvise-v2
+env: SPIKE_THREADS= SPIKE_VARIANT=madvise+exact STWO_EXACT_POOL=1 taskset=
+exit: 0
+battery_temp_end:   temperature: 345
+ended: 2026-12-23T07:01:55Z

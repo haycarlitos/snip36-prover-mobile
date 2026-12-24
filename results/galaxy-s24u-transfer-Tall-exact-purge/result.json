@@ -1,0 +1,220 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 2684584820,
+  "heap_peak_gb": 2.68458482,
+  "hwm_peak_gb": 2.748952576,
+  "hwm_peak_kb": 2684524,
+  "knob_decay": null,
+  "knob_purge": true,
+  "mem_available_min_kb": 3400052,
+  "mem_available_start_kb": 5931132,
+  "mode": "prove",
+  "os": "android",
+  "output_matches_expected": true,
+  "pie_steps": 294915,
+  "precomputes_ms": 104,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 47796,
+  "rss_peak_gb": 2.677600256,
+  "rss_peak_kb": 2614844,
+  "samples": [
+    {
+      "heap_live": 95520,
+      "heap_peak": 97568,
+      "hwm_kb": 3960,
+      "mem_available_kb": 5931132,
+      "rss_kb": 3960,
+      "t_ms": 1
+    },
+    {
+      "heap_live": 1393151749,
+      "heap_peak": 1393153797,
+      "hwm_kb": 1410352,
+      "mem_available_kb": 4548232,
+      "rss_kb": 1409968,
+      "t_ms": 2005
+    },
+    {
+      "heap_live": 2089081568,
+      "heap_peak": 2120559632,
+      "hwm_kb": 2169552,
+      "mem_available_kb": 3833976,
+      "rss_kb": 2139432,
+      "t_ms": 4110
+    },
+    {
+      "heap_live": 2097481687,
+      "heap_peak": 2128953319,
+      "hwm_kb": 2178020,
+      "mem_available_kb": 3820704,
+      "rss_kb": 2147436,
+      "t_ms": 6151
+    },
+    {
+      "heap_live": 1588587042,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4309996,
+      "rss_kb": 1645948,
+      "t_ms": 8152
+    },
+    {
+      "heap_live": 1587066569,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4299624,
+      "rss_kb": 1666484,
+      "t_ms": 10157
+    },
+    {
+      "heap_live": 1266123033,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4587740,
+      "rss_kb": 1351420,
+      "t_ms": 12181
+    },
+    {
+      "heap_live": 1308471800,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4570160,
+      "rss_kb": 1380308,
+      "t_ms": 14181
+    },
+    {
+      "heap_live": 1229383097,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4678288,
+      "rss_kb": 1303684,
+      "t_ms": 16188
+    },
+    {
+      "heap_live": 1232193981,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4664108,
+      "rss_kb": 1308140,
+      "t_ms": 18190
+    },
+    {
+      "heap_live": 1190333973,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 4709764,
+      "rss_kb": 1260496,
+      "t_ms": 20190
+    },
+    {
+      "heap_live": 732980092,
+      "heap_peak": 2135248766,
+      "hwm_kb": 2184208,
+      "mem_available_kb": 5412316,
+      "rss_kb": 547592,
+      "t_ms": 22193
+    },
+    {
+      "heap_live": 2237025556,
+      "heap_peak": 2413235444,
+      "hwm_kb": 2324788,
+      "mem_available_kb": 3841696,
+      "rss_kb": 2152460,
+      "t_ms": 24193
+    },
+    {
+      "heap_live": 2189401552,
+      "heap_peak": 2413235444,
+      "hwm_kb": 2324788,
+      "mem_available_kb": 3886292,
+      "rss_kb": 2103608,
+      "t_ms": 26194
+    },
+    {
+      "heap_live": 1917822580,
+      "heap_peak": 2605499840,
+      "hwm_kb": 2605956,
+      "mem_available_kb": 4060996,
+      "rss_kb": 1934560,
+      "t_ms": 28195
+    },
+    {
+      "heap_live": 2613283260,
+      "heap_peak": 2676193308,
+      "hwm_kb": 2676688,
+      "mem_available_kb": 3400052,
+      "rss_kb": 2614844,
+      "t_ms": 30196
+    },
+    {
+      "heap_live": 2217239023,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3786676,
+      "rss_kb": 2211452,
+      "t_ms": 32197
+    },
+    {
+      "heap_live": 2213572199,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3757332,
+      "rss_kb": 2220416,
+      "t_ms": 34197
+    },
+    {
+      "heap_live": 2226680175,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3750224,
+      "rss_kb": 2242092,
+      "t_ms": 36198
+    },
+    {
+      "heap_live": 2202040951,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3771184,
+      "rss_kb": 2205816,
+      "t_ms": 38199
+    },
+    {
+      "heap_live": 2201809636,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3775560,
+      "rss_kb": 2210744,
+      "t_ms": 40200
+    },
+    {
+      "heap_live": 2218783008,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3797876,
+      "rss_kb": 2191440,
+      "t_ms": 42203
+    },
+    {
+      "heap_live": 2194337552,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3834484,
+      "rss_kb": 2205912,
+      "t_ms": 44204
+    },
+    {
+      "heap_live": 2134172672,
+      "heap_peak": 2684584820,
+      "hwm_kb": 2684524,
+      "mem_available_kb": 3937768,
+      "rss_kb": 2147476,
+      "t_ms": 46205
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 8,
+  "total_ms": 48359,
+  "variant": "madvise+exact+purge",
+  "verify_ms": 195
+}

@@ -1,0 +1,260 @@
+{
+  "arch": "aarch64",
+  "heap_peak_bytes": 2684579378,
+  "heap_peak_gb": 2.684579378,
+  "hwm_peak_gb": 2.746486784,
+  "hwm_peak_kb": 2682116,
+  "knob_decay": null,
+  "knob_purge": false,
+  "mem_available_min_kb": 1289216,
+  "mem_available_start_kb": 3383684,
+  "mode": "prove",
+  "os": "android",
+  "output_matches_expected": true,
+  "pie_steps": 294915,
+  "precomputes_ms": 126,
+  "proof_bytes": 278074,
+  "proof_header_hex": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "prove_ms": 56894,
+  "rss_peak_gb": 2.713780224,
+  "rss_peak_kb": 2650176,
+  "samples": [
+    {
+      "heap_live": 104350,
+      "heap_peak": 109496,
+      "hwm_kb": 4416,
+      "mem_available_kb": 3383684,
+      "rss_kb": 4416,
+      "t_ms": 1
+    },
+    {
+      "heap_live": 254014791,
+      "heap_peak": 254017139,
+      "hwm_kb": 264828,
+      "mem_available_kb": 3105168,
+      "rss_kb": 264828,
+      "t_ms": 2004
+    },
+    {
+      "heap_live": 1885485374,
+      "heap_peak": 1885487422,
+      "hwm_kb": 1933272,
+      "mem_available_kb": 1398332,
+      "rss_kb": 1933272,
+      "t_ms": 4007
+    },
+    {
+      "heap_live": 2126848117,
+      "heap_peak": 2126850165,
+      "hwm_kb": 2170160,
+      "mem_available_kb": 1312464,
+      "rss_kb": 2159384,
+      "t_ms": 6031
+    },
+    {
+      "heap_live": 2101671124,
+      "heap_peak": 2133143564,
+      "hwm_kb": 2178628,
+      "mem_available_kb": 1316376,
+      "rss_kb": 2148580,
+      "t_ms": 8115
+    },
+    {
+      "heap_live": 1547202735,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 1873700,
+      "rss_kb": 1623368,
+      "t_ms": 10116
+    },
+    {
+      "heap_live": 1555594975,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 1860384,
+      "rss_kb": 1631616,
+      "t_ms": 12116
+    },
+    {
+      "heap_live": 1579725663,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 1825436,
+      "rss_kb": 1655004,
+      "t_ms": 14117
+    },
+    {
+      "heap_live": 1135430467,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 2278400,
+      "rss_kb": 1207236,
+      "t_ms": 16117
+    },
+    {
+      "heap_live": 1260226940,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 2138636,
+      "rss_kb": 1329380,
+      "t_ms": 18118
+    },
+    {
+      "heap_live": 1171303115,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 2242012,
+      "rss_kb": 1244692,
+      "t_ms": 20118
+    },
+    {
+      "heap_live": 1301624875,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 2090540,
+      "rss_kb": 1373972,
+      "t_ms": 22155
+    },
+    {
+      "heap_live": 413934650,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 3129888,
+      "rss_kb": 335580,
+      "t_ms": 24156
+    },
+    {
+      "heap_live": 1236487772,
+      "heap_peak": 2135242659,
+      "hwm_kb": 2181312,
+      "mem_available_kb": 2272588,
+      "rss_kb": 1172824,
+      "t_ms": 26302
+    },
+    {
+      "heap_live": 2240166058,
+      "heap_peak": 2416378906,
+      "hwm_kb": 2325608,
+      "mem_available_kb": 1353808,
+      "rss_kb": 2153752,
+      "t_ms": 28302
+    },
+    {
+      "heap_live": 2565645822,
+      "heap_peak": 2597103102,
+      "hwm_kb": 2595928,
+      "mem_available_kb": 1323532,
+      "rss_kb": 2563196,
+      "t_ms": 30303
+    },
+    {
+      "heap_live": 2051987598,
+      "heap_peak": 2605494614,
+      "hwm_kb": 2603768,
+      "mem_available_kb": 1815024,
+      "rss_kb": 2064132,
+      "t_ms": 32303
+    },
+    {
+      "heap_live": 2653122098,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1289216,
+      "rss_kb": 2650176,
+      "t_ms": 34303
+    },
+    {
+      "heap_live": 2204653749,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1712780,
+      "rss_kb": 2206492,
+      "t_ms": 36304
+    },
+    {
+      "heap_live": 2205178765,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1718556,
+      "rss_kb": 2211504,
+      "t_ms": 38305
+    },
+    {
+      "heap_live": 2179487365,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1719100,
+      "rss_kb": 2190584,
+      "t_ms": 40306
+    },
+    {
+      "heap_live": 2218671125,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1689040,
+      "rss_kb": 2228944,
+      "t_ms": 42310
+    },
+    {
+      "heap_live": 2210194106,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1726608,
+      "rss_kb": 2217048,
+      "t_ms": 44316
+    },
+    {
+      "heap_live": 2131604846,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1777148,
+      "rss_kb": 2142412,
+      "t_ms": 46532
+    },
+    {
+      "heap_live": 2193750662,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1702428,
+      "rss_kb": 2203232,
+      "t_ms": 48719
+    },
+    {
+      "heap_live": 2194333054,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1696708,
+      "rss_kb": 2203492,
+      "t_ms": 50720
+    },
+    {
+      "heap_live": 2194333782,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1692336,
+      "rss_kb": 2203492,
+      "t_ms": 52829
+    },
+    {
+      "heap_live": 2151182442,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1736028,
+      "rss_kb": 2168456,
+      "t_ms": 54830
+    },
+    {
+      "heap_live": 1914807026,
+      "heap_peak": 2684579378,
+      "hwm_kb": 2682116,
+      "mem_available_kb": 1979760,
+      "rss_kb": 1946600,
+      "t_ms": 56907
+    }
+  ],
+  "stack_mb": 64,
+  "threads": 8,
+  "total_ms": 57571,
+  "variant": "madvise+exact+hog3000",
+  "verify_ms": 128
+}

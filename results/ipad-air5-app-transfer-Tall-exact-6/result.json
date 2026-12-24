@@ -1,0 +1,169 @@
+{
+  "availableAtStart" : 8577415424,
+  "device" : "iPad iPad13,16",
+  "exactPool" : true,
+  "footprintPeak" : 3697633024,
+  "headerHex" : "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "physicalMemory" : 8015495168,
+  "pieSteps" : 294915,
+  "precomputesMs" : 0,
+  "proofLen" : 278074,
+  "proofSha256" : "d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54",
+  "proveMs" : 24190,
+  "samples" : [
+    {
+      "available" : 6810134848,
+      "footprint" : 1779799744,
+      "t" : 1.0013279914855957,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6334850496,
+      "footprint" : 2255084096,
+      "t" : 2.001254916191101,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6925887232,
+      "footprint" : 1664047360,
+      "t" : 3.0012840032577515,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6776956672,
+      "footprint" : 1812977920,
+      "t" : 4.000944972038269,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 7016113920,
+      "footprint" : 1573820672,
+      "t" : 5.001253962516785,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6979970816,
+      "footprint" : 1609963776,
+      "t" : 6.001281976699829,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6893889088,
+      "footprint" : 1696045504,
+      "t" : 7.001203894615173,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 7533078272,
+      "footprint" : 1065261312,
+      "t" : 8.00120198726654,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6388458240,
+      "footprint" : 2201476352,
+      "t" : 9.000379920005798,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 5147384448,
+      "footprint" : 3442550144,
+      "t" : 10.00120496749878,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 5258009408,
+      "footprint" : 3331925184,
+      "t" : 11.001173973083496,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 5956738240,
+      "footprint" : 2633196352,
+      "t" : 12.001222968101501,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 5847751616,
+      "footprint" : 2742182976,
+      "t" : 13.001200914382935,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6200777920,
+      "footprint" : 2389156672,
+      "t" : 14.001239895820618,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6309944704,
+      "footprint" : 2279989888,
+      "t" : 15.001279950141907,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6333341056,
+      "footprint" : 2256593536,
+      "t" : 16.0012389421463,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6312369536,
+      "footprint" : 2277565056,
+      "t" : 17.00116789340973,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6337535360,
+      "footprint" : 2252399232,
+      "t" : 18.00112795829773,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6274620800,
+      "footprint" : 2315313792,
+      "t" : 19.001218914985657,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6303980864,
+      "footprint" : 2285953728,
+      "t" : 20.001120924949646,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6223732032,
+      "footprint" : 2366202560,
+      "t" : 21.00127398967743,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6223732032,
+      "footprint" : 2366202560,
+      "t" : 22.001086950302124,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6223732032,
+      "footprint" : 2366202560,
+      "t" : 23.001100897789,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 6251683136,
+      "footprint" : 2338251456,
+      "t" : 24.00111699104309,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 7620273408,
+      "footprint" : 969661184,
+      "t" : 24.35472297668457,
+      "thermal" : "nominal"
+    }
+  ],
+  "system" : "iPadOS 26.5",
+  "thermalAtEnd" : "nominal",
+  "threads" : 0,
+  "verifyMs" : 101
+}

@@ -1,0 +1,277 @@
+# Results
+
+Every row: `spike_phone prove` on the backend's public STRK20 fixtures, proving revision
+`9ec459a7` with the backend's low-memory V2 patch, profile `phone` (thin LTO). "heap" is the
+requested Rust heap peak from the counting allocator (includes reserved, untouched column-pool
+capacity); "rss" is the resident peak the OS reports (what a phone's memory killer sees).
+
+## Mac, Apple M3 Pro (12 cores, 18 GB), macOS 14.8.8, 2026-12-22
+
+| fixture | threads | prove s | heap GB | rss GB | proof bytes | sha256 = stock V2 |
+|---|---|---|---|---|---|---|
+| strk20-transfer | 12 | 13.6 | 3.63 | 3.65 | 278,074 | yes (d351c50e...) |
+| strk20-transfer | 4 | 21.2 | 3.59 | 4.22 | 278,074 | yes |
+| strk20-transfer | 2 | 37.6 | 3.59 | 3.56 | 278,074 | yes |
+| strk20-transfer | 1 | 72.1 | 3.59 | 2.73 | 278,074 | yes |
+| strk20-withdraw | 12 | 13.3 | 3.64 | 3.29 | 278,144 | yes (57c1523a...) |
+
+Readings:
+
+- All five proofs are byte-identical to the stock V2 prover and pass `verify_recursive_circuit`
+  (45 ms). The native build changes nothing in the proof.
+- Precomputes are lazy (`LazyLock`), so `precomputes_ms` is 29 ms and their cost lands inside
+  `prove_ms`.
+- The requested heap peak does not move with the thread count (3.59 to 3.64 GB): the peak is a
+  serial structure, not per-thread buffers. Fewer threads buy time, not memory, on this port.
+- Resident memory varies with run and thread count because the column pool reserves capacity
+  whose pages are never touched (see `wasm-pool.patch` in the browser port: "the capacity is only
+  reserved, its pages are not touched before they are used"), and macOS compresses idle pages.
+  On a phone the figure that matters is resident (VmHWM on Android, phys_footprint on iOS), so the
+  single-thread 2.73 GB is the encouraging number and the 4-thread 4.22 GB the worrying one; both
+  need confirming on the device, where the sampler records VmHWM directly.
+- Proof header `0204006052890aec...` is `V2_HEADER_9EC459A7`, the circuit Kamui's relay accepts
+  since PR #188.
+
+
+## Mac, same machine, patched build (madvise + exact-pool knob), 2026-12-23
+
+| fixture | threads | variant | prove s | heap GB | rss GB | sha256 = stock |
+|---|---|---|---|---|---|---|
+| strk20-transfer | 12 | base | 14.1 | 3.60 | 2.43 | yes |
+| strk20-transfer | 12 | `STWO_EXACT_POOL=1` | 13.3 | 2.69 | 2.33 | yes |
+| strk20-transfer | 12 | library `snip36-prover-core` example (exact pool default) | 12.5 | | | yes |
+
+## Samsung Galaxy S24 Ultra (SM-S928B, Snapdragon 8 Gen 3, 12 GB, Android 17), 2026-12-23
+
+Native `aarch64-linux-android` binary run from `adb shell` over Wi-Fi debugging (no app, so no
+per-app limit). "hwm" is `VmHWM` from `/proc/self/status`: the resident peak the kernel saw.
+Screen state is recorded because it moves the time by about 30%: with the display off the power
+policy caps cpu7 at 2.0 to 2.7 GHz (thermal status stayed 0 all night, battery 30 to 32 C).
+
+### Baseline build (same code as the Mac table above)
+
+| fixture | threads | screen | prove s | hwm GB | avail min GB | sha256 = stock |
+|---|---|---|---|---|---|---|
+| transfer | 8 | on | 44.3 | 3.66 | 1.71 | yes |
+| transfer | 8 | on | 48.7 | 3.66 | 2.70 | yes |
+| transfer | 8 | off (Doze) | 59.7, 63.3 | 3.66 | 2.4 | yes |
+| transfer | 6 on cores 2-7 | off | 50.7 | 3.65 | 2.33 | yes |
+| transfer | 4 | off | 52.0 | 3.65 | 1.91 | yes |
+| transfer | 4 on cores 4-7 | off | 81.2 | 3.65 | 2.34 | yes |
+| transfer | 2 | off | 85.7 | 3.64 | 1.84 | yes |
+| transfer | 1 | off | 157.3 | 3.64 | 2.05 | yes |
+| withdraw | 8 | off | 54.3 | 3.66 | 2.07 | yes |
+
+Resident peak does not move with the thread count: the 3.6 GB is live data of a serial phase.
+
+### Memory knobs (all byte-identical to stock)
+
+| variant | threads | prove s | hwm GB | note |
+|---|---|---|---|---|
+| Bionic `M_DECAY_TIME=0` | 8 | 42.2 | 3.67 | nothing |
+| Bionic `M_PURGE` every 2 s | 8 | 52.4 | 3.66 | nothing |
+| `madvise` compiled for Android (patch 0001) | 8 | 62.5 | 3.65 | nothing alone |
+| same, 1 thread | 1 | 136.4 | 3.63 | nothing |
+| **exact-size column pool (patch 0002, `STWO_EXACT_POOL=1`)** | 8 | 50.1 | **2.75** | -0.9 GB |
+| exact pool | 4 | 69.3 | 2.74 | |
+| exact pool | 1 | 145.8 | 2.72 | |
+| exact pool + `M_PURGE` | 8 | 47.8 | 2.75 | purge adds nothing |
+| exact pool, withdraw fixture | 8 | 41.0 | 2.75 | |
+| library crate `prove_fixture` example (exact pool default) | 8 | 66.6 (Doze) | not sampled | stock hash, verified on device |
+
+The reserve the pool keeps "untouched" is not free on Bionic (likely zero-filled by Scudo when
+served from its secondary cache), so the browser port's exact-size pool pays off natively too.
+With it the prover needs 2.75 GB resident on the phone, 0.9 GB less than the Pixel 7a run in
+Chrome (3.69 GB) and below Mopro's "about 3 GB per app" line for iPhone 15 Pro / Pixel 6 Pro.
+
+### Time: SoC-tuned code (same bytes), paired runs in the same screen state (Doze)
+
+| build | prove s (2 runs) | hwm GB |
+|---|---|---|
+| generic `aarch64-linux-android` (NEON), exact pool | 53.9, 58.9 | 2.75 |
+| `-C target-cpu=cortex-x4` minus SVE/SVE2/MTE, exact pool | 44.0, 48.4 | 2.75 |
+
+About 17% faster from instruction selection alone; plain `cortex-x4` SIGILLs (the 8 Gen 3 has no
+SVE). A library would ship the generic build and could add a runtime-dispatched tuned path later.
+
+### Pressure runs (a second process holding touched memory)
+
+| hog | variant | prove s | hwm GB | avail min GB | outcome |
+|---|---|---|---|---|---|
+| 1 GB | base | 56.6 | 3.65 | 1.57 | finished |
+| 2 GB | base | 56.3 | 3.65 | 1.09 | finished |
+| 3 GB | base | 58.0 | 3.65 | 1.13 | finished |
+| 2 GB | exact pool | 52.9 | 2.74 | 1.83 | finished |
+| 3 GB | exact pool | 56.9 | 2.75 | 1.32 | finished |
+
+Not conclusive as a simulation of a smaller phone: the S24 Ultra has 12 GB of zram and swaps
+the hog out instead of killing anything. An 8 GB or 6 GB device has to be measured directly.
+
+Comparison: the browser prover (v2.0.1, single Worker) reports 3.34 GB of Wasm memory on these
+fixtures; the Pixel 7a made Kamui's `prove_jwt` with 3.69 GB peak allocation in 364 s of proving.
+
+## Bindings (2026-12-23)
+
+| path | where | result |
+|---|---|---|
+| Kotlin bindings (`org.snip36.prover`) on the JVM, Mac M3 Pro, all threads, exact pool | `scripts/smoke-kotlin.sh` | stock hash, verified, prove 12.8 s (Rust example 12.5 s) |
+| Android `.so` (arm64-v8a, API 28) loaded from a C process on the Galaxy S24 Ultra | `scripts/android-load-check.sh` | loads, UniFFI contract 30, header 35, needs only libc/libm/libdl |
+| Swift bindings on macOS | `scripts/smoke-swift.sh` | blocked: CLT 16.2 compiler rejects its own SDK; runs after Xcode |
+
+Bug found by the Kotlin test and fixed in `snip36-prover-core`: `prepare()` before `prove_pie()`
+left rayon's global pool initialised with defaults, so `prove_pie` failed with "The global thread
+pool has already been initialized". The core now builds a pool per call (`use_current_thread`,
+16 MiB workers, the 64 MiB proving thread joins it); thread count is per call and nothing touches
+the global pool.
+
+## Inside an app process (Galaxy S24 Ultra, 2026-12-23)
+
+`android/ProverSpike` (Compose app, foreground service, UniFFI Kotlin bindings), launched with
+`scripts/run-android-app.sh`, screen on, phone charging, Doze disabled. `oom_score_adj` stayed 0
+(foreground) in every run; `lowMemory` never flagged; thermal status 1 to 2 (light to moderate).
+Every proof byte-identical to the stock prover and verified on the device.
+
+| run | threads | pool | prove | VmHWM | min MemAvailable during run |
+|---|---|---|---|---|---|
+| Tall-exact | 8 | exact | 49.0 s | 2.88 GB | 2.40 GB |
+| Tall-exact-2 | 8 | exact | 37.8 s | 2.88 GB | 2.63 GB |
+| Tall-exact-3 | 8 | exact | 36.3 s | 2.88 GB | 2.21 GB |
+| Tall-exact-4 | 8 | exact | 36.9 s | 2.88 GB | 2.18 GB |
+| T4-exact | 4 | exact | 53.9 s | 2.87 GB | 2.66 GB |
+| Tall-base | 8 | stock | 46.2 s | 4.25 GB | 2.06 GB |
+| Tall-base-2 | 8 | stock | 44.0 s | 4.50 GB | 2.11 GB |
+| Tall-base-3 | 8 | stock | 44.6 s | 4.22 GB | 1.73 GB |
+
+Findings:
+
+- The exact-size pool costs the app process 2.88 GB resident (2.75 GB from `adb shell` plus the
+  ART runtime and Compose). It is stable to the hundredth across five runs.
+- The stock pool inside an app costs **4.2 to 4.5 GB**, against 3.66 GB from `adb shell`: the
+  reserved-but-untouched capacity is even less free in an app process than in a shell process.
+  The exact pool is therefore not an optimisation but the difference between a prover that fits a
+  phone app and one that does not.
+- Charging changes the clocks: 36 to 38 s with the charger connected against 44 to 49 s on
+  battery with the screen on, same build. The first run of each session is slower (cold caches,
+  the JIT of the app itself).
+- 4 threads: same memory, 46% more time, as from the shell.
+
+## Inside an app process (iPad Air 5th gen, iPadOS 26.5, 2026-12-23)
+
+`ios/ProverSpike` (SwiftUI, UniFFI Swift bindings compiled into the app, XCFramework from
+`scripts/build-ios-lib.sh`), signed with a free Personal Team, launched from the Mac with
+`scripts/run-ios-app.sh` (devicectl), screen on, iPad on the Mac's USB-C cable. iPad13,16, Apple M1
+(4 performance + 4 efficiency cores), 8 GB. Every proof byte-identical to the stock prover
+(`d351c50e...`) and verified on the device in 55 to 110 ms. No run was killed; thermal state
+stayed `nominal` for the first runs and `fair` (one step up) once runs were back to back.
+
+| run | threads | pool | entitlement | available at start | prove | footprint peak |
+|---|---|---|---|---|---|---|
+| Tall-exact | all | exact | yes | 8.58 GB | 21.6 s | 3.64 GB |
+| Tall-exact-2 | all | exact | yes | 8.58 GB | 20.7 s | 3.60 GB |
+| Tall-exact-3 | all | exact | yes | 8.58 GB | 23.1 s | 3.71 GB |
+| Tall-exact-4 | all | exact | yes | 8.58 GB | 23.8 s | 3.61 GB |
+| Tall-exact-5 | all | exact | yes | 8.58 GB | 24.8 s | 3.47 GB |
+| Tall-exact-6 | all | exact | yes | 8.58 GB | 24.2 s | 3.70 GB |
+| Tall-exact-8 | all | exact | yes | 8.58 GB | 26.0 s | 3.51 GB |
+| Tall-base | all | stock | yes | 8.58 GB | 22.5 s | 3.80 GB |
+| Tall-base-2 | all | stock | yes | 8.58 GB | 24.2 s | 3.71 GB |
+| T4-exact | 4 | exact | yes | 8.58 GB | 27.0 s | 3.59 GB |
+| T4-base | 4 | stock | yes | 8.58 GB | 26.9 s | 3.75 GB |
+| T4-base-2 | 4 | stock | yes | 8.58 GB | 31.9 s | 3.67 GB |
+| T2-exact | 2 | exact | yes | 8.58 GB | 46.9 s | 3.35 GB |
+| T1-exact | 1 | exact | yes | 8.58 GB | 84.1 s | 2.97 GB |
+| Tall-exact-nolimit | all | exact | no | 5.36 GB | 26.3 s | 3.71 GB |
+| Tall-base-nolimit | all | stock | no | 5.36 GB | 25.6 s | 3.78 GB |
+| Tall-exact-hot1 | all | exact | yes | 8.58 GB | 20.4 s | 3.63 GB |
+| Tall-exact-hot2 | all | exact | yes | 8.58 GB | 20.6 s | 3.59 GB |
+| Tall-exact-hot3 | all | exact | yes | 8.58 GB | 21.1 s | 3.70 GB |
+| Tall-exact-hot4 | all | exact | yes | 8.58 GB | 24.0 s | 3.68 GB |
+| Tall-exact-hot5 | all | exact | yes | 8.58 GB | 24.3 s | 3.69 GB |
+
+"available at start" is `os_proc_available_memory()` before proving; "footprint peak" is
+`phys_footprint` peak from `task_info(TASK_VM_INFO)`, the figure Jetsam uses. `precomputesMs` is
+0 in every row because the library folds the precomputes into the first prove of the process and
+the app relaunches for each run, so "prove" includes them (same as the Mac and Android figures).
+
+Findings:
+
+- **The per-app limit on an 8 GB iPad is 5.36 GB by default and 8.58 GB with the
+  `increased-memory-limit` entitlement, and a free Personal Team is granted the entitlement**: the
+  Xcode-managed profile carries `com.apple.developer.kernel.increased-memory-limit`. The proof
+  peaks at 3.5 to 3.8 GB, so it fits either way on this device, with 1.6 GB of headroom without
+  the entitlement.
+- **The M1 proves in 21 to 26 s with all cores**, against 36 to 49 s on the Galaxy S24 Ultra and
+  13 s on the M3 Pro Mac. 4 threads: 27 to 32 s. 2 threads: 47 s. 1 thread: 84 s.
+- **The exact-size pool barely matters on iOS**: 3.47 to 3.71 GB exact against 3.71 to 3.80 GB
+  stock, where on Android it is 2.88 against 4.2 to 4.5 GB. The footprint is dirty pages; the stock
+  pool's reserved-but-untouched capacity never gets dirtied, and iOS libmalloc hands large freed
+  blocks back to the kernel at once, so the churn Android keeps resident is not resident here.
+  The exact pool stays on (it costs nothing), but on iOS memory is governed by the live data of
+  the recursion leg, not by the pool.
+- **Fewer threads is the one memory lever**: 1 thread brings the footprint to 2.97 GB at 84 s;
+  2 threads 3.35 GB at 47 s. That is the fallback for a 6 GB iPhone if its limit comes out near
+  3 GB (Mopro's figure for an iPhone 15 Pro): to be measured on the iPhone 15.
+- **Heat does not bite within five back-to-back proofs**: the `hot1` to `hot5` rows are five
+  consecutive launches with about 10 s between the end of one proof and the start of the next
+  (the time the script needs to copy the result), after the iPad had been idle for hours. Prove
+  time crept from 20.4 s to 24.3 s (19%) and `ProcessInfo.thermalState` stayed `nominal` through
+  all five; the footprint did not move (3.59 to 3.70 GB). The afternoon series, which mixed
+  all-core and 1 to 2 thread runs over a longer stretch, ended several runs at `fair`, also
+  without a visible time penalty beyond that creep. The iPad is passively cooled and roomier
+  than a phone, so this is the easy case; the Galaxy already showed 36 to 38 s charging against
+  44 to 49 s on battery, and an iPhone in a case is the one still to measure.
+## A PIE from outside the app (Galaxy S24 Ultra and iPad Air 5, 2026-12-23/24)
+
+The route a `prove_jwt` PIE will take (`docs/prove-jwt-pie.md`): the scripts push a PIE file to the
+device and the app proves it instead of the bundled fixture. Validated with the transfer fixture
+pushed under the name `external-test.pie.zip`, which is not in either app's bundle:
+
+| run | device | PIE read from | PIE sha256 | prove | verify | peak | proof |
+|---|---|---|---|---|---|---|---|
+| galaxy-s24u-app-transfer-external-pie | Galaxy, battery, Wi-Fi adb, 2.9 GB available at start | app files dir | `2991773f...` (= the fixture) | 60.7 s | 215 ms | 2.87 GB VmHWM | `d351c50e...` (stock) |
+| ipad-air5-app-transfer-external-pie | iPad, all cores, exact pool | Documents | `2991773f...` (= the fixture) | 25.3 s | 63 ms | 3.66 GB footprint | `d351c50e...` (stock) |
+
+Same proof bytes as from the bundled copy, so the file path adds nothing to the measurement. The
+Galaxy time is slow because the phone started with 2.9 GB available (other apps open) and on
+battery, not because of the pushed file. One trap found on iOS: `devicectl device copy to` with
+`--destination Documents` replaces the Documents directory with the file; the destination must be
+the full file path (fixed in `scripts/run-ios-app.sh`).
+
+## Inside an app process (iPhone 12, iOS 26.2, 2026-12-24): killed
+
+Same app, same scripts, iPhone13,2 (Apple A14, 4 GB, 3.86 GB reported by `physicalMemory`),
+USB cable, screen on, app frontmost. The transfer fixture at its most frugal setting (1 thread,
+exact pool), with and without the `increased-memory-limit` entitlement:
+
+| run | threads | pool | entitlement | available at start | killed at | footprint peak before the kill |
+|---|---|---|---|---|---|---|
+| T1-exact | 1 | exact | yes | 2.45 GB | 41 s, `per-process-limit`, 2.46 GB resident | 2.11 GB at 40 s |
+| T1-exact-nolimit | 1 | exact | no | 2.19 GB | 41 s, process gone, no result (no second JetsamEvent report had appeared when we looked) | 2.16 GB at 40 s |
+
+"killed at" comes from the device's `JetsamEvent` report (`devicectl device copy from --domain-type
+systemCrashLogs`): `reason: per-process-limit`, `rpages` 150272 pages of 16 KiB, `states:
+[active, frontmost]`, kept in `iphone12-app-transfer-T1-exact/jetsam.json` with only the
+ProverSpike entry. The app rewrites `Documents/progress.json` every second; both runs stopped at
+the 40 s sample with a footprint of 1.8 GB and a peak of 2.1 GB, then crossed the limit in the
+next second.
+
+Findings:
+
+- **A 4 GB iPhone cannot hold the proof, even at one thread.** The per-process limit is 2.19 GB
+  by default and 2.46 GB with the entitlement (a free Personal Team gets it), against 2.97 GB
+  needed by the 1-thread run on the iPad and 3.5 to 3.8 GB with all cores. The kill is the
+  per-process limit, not device pressure: `states` says the app was frontmost and active, and
+  the device still had free pages.
+- **The limit is the whole story for iOS, and the entitlement is worth little on a small phone.**
+  Default limit: 2.19 GB on the 3.86 GB iPhone 12 (57% of RAM) and 5.36 GB on the 8.02 GB iPad
+  (67%). With `increased-memory-limit`: 2.46 GB on the iPhone 12 (+0.27 GB) against 8.58 GB on
+  the iPad (+3.2 GB, above physical RAM). For the 3.0 to 3.8 GB this proof needs, a 6 GB iPhone
+  (12 Pro, 13 Pro, 14, 15) is the first candidate, probably only at 1 to 2 threads; 8 GB (15 Pro,
+  16, 17) should fit at all cores. Not measured yet: the 6 and 8 GB phones.
+- `prove_jwt` needs more than the transfer fixture (3.69 GB in Chrome on the Pixel 7a), so the
+  4 GB verdict holds for Kamui's login with margin.
+
+- The iPad footprint is 0.6 to 0.9 GB above the Android resident size for the same proof and
+  pool. Part of it is accounting (phys_footprint counts compressed and IOKit-mapped pages that
+  VmHWM does not), part is that the Swift app, Metal/UIKit and the bindings sit in the same
+  process. Not investigated further: it fits.

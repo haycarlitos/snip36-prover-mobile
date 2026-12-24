@@ -1,0 +1,4 @@
+  level: 50
+  temperature: 361
+SM-S928B
+17

@@ -1,0 +1,42 @@
+{
+  "lifetimeMaxBytes": 2462056448,
+  "memoryStatus": {
+    "compressions": 717769,
+    "compressorSize": 37164,
+    "decompressions": 438813,
+    "largestZone": "kalloc.type9.256",
+    "largestZoneSize": 19431424,
+    "memoryPages": {
+      "active": 78863,
+      "anonymous": 134739,
+      "fileBacked": 22352,
+      "free": 1273,
+      "inactive": 77083,
+      "purgeable": 0,
+      "speculative": 1145,
+      "throttled": 0,
+      "wired": 40333
+    },
+    "pageSize": 16384,
+    "uncompressed": 96525,
+    "zoneMapCap": 1396654080,
+    "zoneMapSize": 206684160
+  },
+  "os": "iPhone OS 26.2 (23C55)",
+  "pageSize": 16384,
+  "process": {
+    "killDelta": 4174,
+    "lifetimeMax": 150272,
+    "name": "ProverSpike",
+    "priority": 100,
+    "reason": "per-process-limit",
+    "rpages": 150272,
+    "states": [
+      "active",
+      "frontmost"
+    ]
+  },
+  "rpagesBytes": 2462056448,
+  "source": "JetsamEvent report pulled with devicectl (systemCrashLogs), only the ProverSpike entry kept",
+  "timestamp": "2026-12-24 10:23:28.00 -0600"
+}

@@ -1,0 +1,362 @@
+{
+  "variant": "app",
+  "fixture": "strk20-transfer.pie.zip",
+  "device": "samsung SM-S928B (e3q)",
+  "android": "17 (SDK 37)",
+  "library": "snip36-prover-mobile 0.1.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2 + exact pool",
+  "threads": 0,
+  "exact_pool": true,
+  "total_mem": 11622989824,
+  "avail_at_start": 4708519936,
+  "avail_at_end": 3778650112,
+  "lmk_threshold": 591396864,
+  "memory_class_mb": 256,
+  "large_memory_class_mb": 512,
+  "lib_available_memory_at_end": 3778650112,
+  "pie_steps": 294915,
+  "precomputes_ms": 100,
+  "prove_ms": 36328,
+  "verify_ms": 184,
+  "proof_len": 278074,
+  "proof_sha256": "d351c50e503426b4b85efa898f4becf4d4b9c5c07e1293cf45396bb2ca936d54",
+  "header": "0204006052890aece04a870f0e959ad885e4bbe66150fc6fbd45393f37aee6a77caf82",
+  "stock_hash": true,
+  "vm_hwm": 2877706240,
+  "thermal_at_end": 2,
+  "wall_ms": 36723,
+  "samples": [
+    {
+      "t": 0.016582135,
+      "rss": 135217152,
+      "hwm": 135217152,
+      "avail": 4687433728,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 1.018505312,
+      "rss": 343072768,
+      "hwm": 481419264,
+      "avail": 4603723776,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 2.021511301,
+      "rss": 2093080576,
+      "hwm": 2093080576,
+      "avail": 2981027840,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 3.023400936,
+      "rss": 2311520256,
+      "hwm": 2311520256,
+      "avail": 2790293504,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 4.033654374,
+      "rss": 2317750272,
+      "hwm": 2317762560,
+      "avail": 2785165312,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 5.035796977,
+      "rss": 1828204544,
+      "hwm": 2331557888,
+      "avail": 3280322560,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 6.037290883,
+      "rss": 1780039680,
+      "hwm": 2331557888,
+      "avail": 3321839616,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 7.03936031,
+      "rss": 1787858944,
+      "hwm": 2331557888,
+      "avail": 3320336384,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 8.040954216,
+      "rss": 1794797568,
+      "hwm": 2331557888,
+      "avail": 3269902336,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 9.042596507,
+      "rss": 1434611712,
+      "hwm": 2331557888,
+      "avail": 3641868288,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 10.04509635,
+      "rss": 1664249856,
+      "hwm": 2331557888,
+      "avail": 3388346368,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 11.04740536,
+      "rss": 1370546176,
+      "hwm": 2331557888,
+      "avail": 3672903680,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 12.04892411,
+      "rss": 1492332544,
+      "hwm": 2331557888,
+      "avail": 3555049472,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 13.05169437,
+      "rss": 1503346688,
+      "hwm": 2331557888,
+      "avail": 3534032896,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 14.054795255,
+      "rss": 631123968,
+      "hwm": 2331557888,
+      "avail": 4406390784,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 15.057176296,
+      "rss": 866750464,
+      "hwm": 2331557888,
+      "avail": 4171677696,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 16.058688952,
+      "rss": 1362214912,
+      "hwm": 2331557888,
+      "avail": 3689574400,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 17.060405566,
+      "rss": 2462404608,
+      "hwm": 2546634752,
+      "avail": 2620153856,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 18.062074264,
+      "rss": 2328539136,
+      "hwm": 2546634752,
+      "avail": 2744950784,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 19.072067493,
+      "rss": 2785259520,
+      "hwm": 2786902016,
+      "avail": 2291302400,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 20.073666242,
+      "rss": 2765557760,
+      "hwm": 2797993984,
+      "avail": 2318852096,
+      "low": false,
+      "thermal": 1,
+      "oom_adj": 0
+    },
+    {
+      "t": 21.076018482,
+      "rss": 2711158784,
+      "hwm": 2797993984,
+      "avail": 2367238144,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 22.078186294,
+      "rss": 2869817344,
+      "hwm": 2869817344,
+      "avail": 2210930688,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 23.082103273,
+      "rss": 2877489152,
+      "hwm": 2877489152,
+      "avail": 2227601408,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 24.084133897,
+      "rss": 2559205376,
+      "hwm": 2877706240,
+      "avail": 2551328768,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 25.086500616,
+      "rss": 2478280704,
+      "hwm": 2877706240,
+      "avail": 2592198656,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 26.088496605,
+      "rss": 2465751040,
+      "hwm": 2877706240,
+      "avail": 2618589184,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 27.091059781,
+      "rss": 2461409280,
+      "hwm": 2877706240,
+      "avail": 2617815040,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 28.092917385,
+      "rss": 2458329088,
+      "hwm": 2877706240,
+      "avail": 2668924928,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 29.103889104,
+      "rss": 2457726976,
+      "hwm": 2877706240,
+      "avail": 2660823040,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 30.108918426,
+      "rss": 2600275968,
+      "hwm": 2877706240,
+      "avail": 2517073920,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 31.110782957,
+      "rss": 2355806208,
+      "hwm": 2877706240,
+      "avail": 2796109824,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 32.112408998,
+      "rss": 2381336576,
+      "hwm": 2877706240,
+      "avail": 2770972672,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 33.113700248,
+      "rss": 2390372352,
+      "hwm": 2877706240,
+      "avail": 2766381056,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 34.115816289,
+      "rss": 2390372352,
+      "hwm": 2877706240,
+      "avail": 2761400320,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 35.117120143,
+      "rss": 2313703424,
+      "hwm": 2877706240,
+      "avail": 2840784896,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 36.11863509,
+      "rss": 2353524736,
+      "hwm": 2877706240,
+      "avail": 2778271744,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    }
+  ]
+}
