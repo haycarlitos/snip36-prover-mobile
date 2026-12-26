@@ -320,19 +320,50 @@ Mac M3 Pro, `prove_fixture`, peak memory footprint from `/usr/bin/time -l`, one 
 | 4 | 19.6 s, 3.93 GB | 22.9 s, 2.78 GB |
 | all (12) | 11.7 s, 3.96 GB | 13.9 s, 2.37 GB |
 
-iPhone 12 (A14, 4 GB, iOS 26.2), the app, with the `increased-memory-limit` entitlement
-(2.45 GB available at start), thermal state `nominal` at the end of every run:
+iPhone 12 (A14, 4 GB, iOS 26.2), the app. With the `increased-memory-limit` entitlement 2.45 GB
+are available at start, without it 2.19 GB:
 
 | threads | before | with packed traces | peak footprint |
 |---|---|---|---|
-| 1 | killed at 41 to 47 s | 107.7, 110.8, 114.5 and 115.7 s | 1.17 to 1.21 GB |
-| 2 | | 79.7 s | 1.18 GB |
-| 4 | | 63.1 s | 1.22 GB |
-| all (6) | | 53.1 s | 1.29 GB |
+| 1, entitlement | killed at 41 to 47 s | 107.7, 110.8, 114.5 and 115.7 s | 1.17 to 1.21 GB |
+| 2, entitlement | | 79.7 s | 1.18 GB |
+| 4, entitlement | | 63.1 s | 1.22 GB |
+| all (6), entitlement | | 53.1 s | 1.29 GB |
+| all, no entitlement | | 45.9 s | 1.27 GB |
+| 1, no entitlement | | 120.7 s | 1.24 GB |
+| all, no entitlement, five back to back | | 45.3, 48.9, 60.7, 60.1 and 55.6 s | 1.26 to 1.33 GB |
 
-Directories `iphone12-app-transfer-{T1,T2,T4,Tall}-exact-packed*`. The phone that Jetsam killed
-at its 2.2 GB limit now finishes with about 1.2 GB to spare, so the default limit (2.19 GB without
-the entitlement) is enough too; that run was not repeated without the entitlement. The peak fell
-by more on the phone than on the Mac (2.1 GB at the kill against 1.2 GB; 3.9 against 2.4 to 2.7 GB
-on the Mac), which was not looked into. The cost is time: 15 to 20% on the Mac. Not measured yet
-with this build: the iPad Air 5 and the Galaxy S24 Ultra.
+The phone that Jetsam killed at its limit now finishes with about 0.9 GB to spare under the
+default limit, so no entitlement is needed. Thermal state was `nominal` after every single run;
+in the five back to back it reached `fair` from the third, the time rose by a third, and nothing
+was killed. The peak fell by more on the phone than on the Mac (2.1 GB at the kill against
+1.2 GB), which was not looked into.
+
+iPad Air 5 (M1, 8 GB, iPadOS 26.5), the app, entitlement, `nominal` throughout:
+
+| threads | before | with packed traces |
+|---|---|---|
+| all (8) | 20.4 to 26 s, 3.5 to 3.8 GB | 24.5 and 24.8 s, 1.62 and 1.74 GB |
+| 2 | 47 s, 3.35 GB | 52.7 s, 1.52 GB |
+| 1 | 84 s, 2.97 GB | 98.3 s, 1.50 GB |
+
+Galaxy S24 Ultra (12 GB, Android 17), the app, all cores, on battery, screen on, over Wi-Fi adb,
+the two builds interleaved in one session (2026-12-26):
+
+| build | prove | VmHWM | thermal status at end |
+|---|---|---|---|
+| before (`pair-old-1`, `-2`) | 34.4 and 35.2 s | 2.89 and 2.88 GB | 0 |
+| packed traces (`packed-5`, `-6`, `-7`) | 41.9, 41.8 and 43.2 s | 2.13 to 2.16 GB | 2 |
+
+So on Android the peak falls by a quarter and the proof takes about a fifth longer; the three
+packed runs came one after another and ended warmer. Four earlier packed runs the same day
+(`packed`, `-2`, `-3`, `-4`) took 118 s (the phone dozed), 72.1, 61.3 and 55.8 s at 2.04 to
+2.21 GB, with many other apps open on the phone; the previous build was not run in that state,
+so they say nothing about the patch. Why the packed build costs more time on Android than on
+iOS (nothing on the iPad at all cores) was not looked into; Bionic's allocator under eight
+threads is one candidate, since the browser prover needed per-thread free lists for its own
+(v2.3.0, WebAssembly only).
+
+Trap in the Android script: after `am force-stop` and `am start`, the app sometimes sat idle
+with the autostart extras lost; sending the same `am start` again started the proof. Seen four
+times this session, cause not found.

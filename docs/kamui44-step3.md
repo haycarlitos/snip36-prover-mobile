@@ -86,9 +86,11 @@ Two things changed after the sections above were written; their numbers are left
   v1.1.2 only.
 - **The same memory work fits the native library.** v2.2.0's packed traces and batched trace
   commits are plain Rust. Built on that source tree (`pins.json`, `packed_traces_patch`), the
-  native prover gives the stock bytes and the iPhone 12 that Jetsam killed now proves: 53 s with
-  all six cores at 1.29 GB, 108 to 116 s with one thread at 1.18 GB, against a 2.19 GB default
-  limit. Tables in `results/README.md`, last section.
+  native prover gives the stock bytes and the iPhone 12 that Jetsam killed now proves: 46 s with
+  all six cores at 1.27 GB, under the default 2.19 GB limit with no entitlement, and 45 to 61 s
+  over five proofs back to back. The iPad Air 5 goes from 3.5 to 3.8 GB to 1.6 to 1.7 GB at the
+  same 25 s; the Galaxy S24 Ultra from 2.88 to 2.15 GB for 42 s instead of 35. Tables in
+  `results/README.md`, last section.
 
 For iOS this turns the answer around: a 4 GB iPhone can make this circuit's proof natively, with
 memory to spare. What remains to know is how Safari does with the threaded module on the same

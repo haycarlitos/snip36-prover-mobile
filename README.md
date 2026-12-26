@@ -34,17 +34,19 @@ anyone ships it is listed under [Roadmap](#roadmap).
 
 Public STRK20 transfer fixture, same recursive circuit as the login proof, proving revision
 `9ec459a7` (SHARP 8.0.2 RC1, the circuit Sepolia and mainnet accept since 2026-12-22/23) plus the
-low-memory V2 patch; the last iPhone row also has the browser prover's packed traces, which the
-other device rows predate. Every finished proof hashes to the stock value and verifies on the device.
+low-memory V2 patch; the rows marked packed traces also have the browser prover's v2.2.0 memory
+work, which the library builds on since 2026-12-25. Every finished proof hashes to the stock value and verifies on the device.
 Details and every result file: [`results/README.md`](results/README.md).
 
 | Device | How | Prove | Peak memory | Per-app limit | Killed? |
 |---|---|---|---|---|---|
 | Pixel 7a, 8 GB (Kamui's step 1b, for comparison) | Chrome, Wasm, prover v1.1.2 | 451 s | 3.69 GB | | no |
 | Galaxy S24 Ultra, 12 GB, Android 17 | Compose app, foreground service | 36 to 38 s charging, 44 to 49 s on battery | 2.88 GB resident (exact pool), 4.2 to 4.5 GB (stock pool) | no low-memory callback | no |
+| Galaxy S24 Ultra, packed traces | same app, on battery | 42 to 43 s (34 to 35 s without, same session) | 2.13 to 2.16 GB resident | | no |
 | iPad Air 5 (M1), 8 GB, iPadOS 26.5 | SwiftUI app, free Personal Team | 21 to 26 s all cores, 47 s at 2 threads, 84 s at 1 | 3.5 to 3.8 GB footprint; 3.35 GB at 2 threads, 2.97 GB at 1 | 5.36 GB default, 8.58 GB with `increased-memory-limit` | no |
+| iPad Air 5, packed traces | same app | 24.5 and 24.8 s all cores, 98 s at 1 thread | 1.62 to 1.74 GB; 1.50 GB at 1 thread | | no |
 | iPhone 12 (A14), 4 GB, iOS 26.2 | same app, 1 thread | killed at 41 s | 2.1 GB before the kill | 2.19 GB default, 2.46 GB with the entitlement | yes, Jetsam `per-process-limit` |
-| iPhone 12, with packed traces | same app | 53 s all cores, 108 to 116 s at 1 thread | 1.29 GB, 1.18 GB at 1 thread | same | no |
+| iPhone 12, packed traces | same app, no entitlement | 46 s all cores (45 to 61 s over five back to back), 108 to 121 s at 1 thread | 1.27 GB, 1.2 GB at 1 thread | 2.19 GB default | no |
 | Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |
 
 What the numbers say:
@@ -56,8 +58,8 @@ What the numbers say:
   measured with both.
 - Memory was the constraint, and it is the per-app limit, not the device. With the browser
   prover's packed traces (v2.2.0), which the native library now builds on, a 4 GB iPhone 12 holds
-  the proof at 1.2 to 1.3 GB, where Jetsam killed it at 2.2 GB before. The Android and iPad rows
-  above predate that change.
+  the proof at 1.3 GB under its default 2.19 GB limit, where Jetsam killed it before. The iPad's
+  peak halves at the same speed; the Galaxy's falls by a quarter for a fifth more time.
 - Fewer threads is the one memory lever on iOS (2.97 GB at 1 thread against 3.5 to 3.8 GB with
   all cores); the exact-size pool is the lever on Android (2.88 against 4.2 to 4.5 GB).
 - Heat did not bite within five back-to-back proofs on the iPad (`nominal` throughout, 19% creep).
@@ -142,7 +144,7 @@ never call it from the main thread.
 
 - The real `prove_jwt` PIE on the phones (kamui#212 adds the export; the apps already take a
   pushed PIE).
-- The iPad and the Galaxy with the packed-traces build, and the iPhone 12 without the entitlement.
+- Why packed traces cost a fifth more time on Android and nothing on the iPad.
 - The browser prover v2.3.0 on the same three devices, for a like-for-like comparison.
 - A 6 GB and an 8 GB iPhone.
 - CI: build for both targets on every push and gate on the stock proof hash, as
