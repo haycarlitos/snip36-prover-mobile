@@ -302,3 +302,37 @@ locked phone takes 1.6 times longer, so a host that proves in the background sho
 and the Android script now records `mWakefulness` in `device.txt` and warns when it is not
 `Awake`.
 
+
+## Packed traces from the browser prover (2026-12-25): the iPhone 12 proves
+
+The browser prover's v2.2.0 keeps trace columns and lookup tables packed in as many bits as their
+values need and commits traces in batches (`snip-36-prover-wasm`, `patches/prover/threads.patch`,
+pinned at v2.3.0 in `pins.json`). The patch is plain Rust, not WebAssembly code, and the native
+library builds on the same source tree unchanged. Same fixture, same apps, exact pool; every proof
+is the stock bytes, and the withdraw fixture too on the Mac.
+
+Mac M3 Pro, `prove_fixture`, peak memory footprint from `/usr/bin/time -l`, one run each:
+
+| threads | before | with packed traces |
+|---|---|---|
+| 1 | 64.3 s, 3.89 GB | 77.0 s, 2.71 GB |
+| 2 | 34.9 s, 3.97 GB | 40.9 s, 2.41 GB |
+| 4 | 19.6 s, 3.93 GB | 22.9 s, 2.78 GB |
+| all (12) | 11.7 s, 3.96 GB | 13.9 s, 2.37 GB |
+
+iPhone 12 (A14, 4 GB, iOS 26.2), the app, with the `increased-memory-limit` entitlement
+(2.45 GB available at start), thermal state `nominal` at the end of every run:
+
+| threads | before | with packed traces | peak footprint |
+|---|---|---|---|
+| 1 | killed at 41 to 47 s | 107.7, 110.8, 114.5 and 115.7 s | 1.17 to 1.21 GB |
+| 2 | | 79.7 s | 1.18 GB |
+| 4 | | 63.1 s | 1.22 GB |
+| all (6) | | 53.1 s | 1.29 GB |
+
+Directories `iphone12-app-transfer-{T1,T2,T4,Tall}-exact-packed*`. The phone that Jetsam killed
+at its 2.2 GB limit now finishes with about 1.2 GB to spare, so the default limit (2.19 GB without
+the entitlement) is enough too; that run was not repeated without the entitlement. The peak fell
+by more on the phone than on the Mac (2.1 GB at the kill against 1.2 GB; 3.9 against 2.4 to 2.7 GB
+on the Mac), which was not looked into. The cost is time: 15 to 20% on the Mac. Not measured yet
+with this build: the iPad Air 5 and the Galaxy S24 Ultra.

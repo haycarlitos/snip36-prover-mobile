@@ -1,6 +1,10 @@
 # Patches on top of the low-memory V2 prover
 
-Applied by `scripts/prepare-sources.sh` after the backend's `proving-v2.patch`, in order. Neither
+Applied by `scripts/prepare-sources.sh`, in order, on the source tree the browser prover's own
+script prepares (`snip-36-prover-wasm` at the revision in `pins.json`, `prepare-sources.py
+prover-threads`): the backend's `proving-v2.patch`, the browser crate, the Wasm pool patch and
+`threads.patch`, whose packed traces and batched trace commits are what cut the native peak
+(`results/README.md`, last section). Neither
 changes the proof: every run in `results/` with them is byte-identical to the stock V2 prover.
 
 - `0001-android-madvise.patch`: the low-memory patch guards `madvise` (`MADV_HUGEPAGE`,

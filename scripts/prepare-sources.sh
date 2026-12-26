@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Prepares build/proving: starkware-libs/proving at the pinned revision, the backend's byte-identical
-# low-memory V2 patch, and the spike example. Refuses a patch whose SHA-256 differs from pins.json.
+# Prepares build/proving: starkware-libs/proving at the pinned revision with the backend's
+# byte-identical low-memory V2 patch and the browser prover's packed-traces patch, as the browser
+# prover's own script prepares them, then this repository's patches and the spike example.
+# Refuses a patch whose SHA-256 differs from pins.json.
 #
 #   scripts/prepare-sources.sh [BUILD_DIR]      (default: build)
 #
@@ -17,6 +19,10 @@ TOOLCHAIN="$(pin "['proving']['toolchain']")"
 PATCH_SHA="$(pin "['low_memory_patch']['sha256']")"
 PATCH_PATH="$(pin "['low_memory_patch']['path']")"
 BACKEND_URL="$(pin "['low_memory_patch']['repository']")"
+WASM_URL="$(pin "['packed_traces_patch']['repository']")"
+WASM_REV="$(pin "['packed_traces_patch']['rev']")"
+WASM_PATCH_PATH="$(pin "['packed_traces_patch']['path']")"
+WASM_PATCH_SHA="$(pin "['packed_traces_patch']['sha256']")"
 
 mkdir -p "$BUILD"
 rustup toolchain list | grep -q "^$TOOLCHAIN" || \
@@ -30,13 +36,25 @@ PATCH="$BUILD/backend/$PATCH_PATH"
 actual="$(shasum -a 256 "$PATCH" | cut -d' ' -f1)"
 [ "$actual" = "$PATCH_SHA" ] || { echo "low-memory patch sha256 $actual differs from pins.json $PATCH_SHA" >&2; exit 1; }
 
-# proving at the pinned revision, pristine, then patched.
+# proving at the pinned revision with the low-memory and packed-traces patches: the browser
+# prover's repository prepares that tree (it checks both patches against its own pins), and it
+# is moved here. Its threads patch is checked against ours first.
 if [ ! -d "$BUILD/proving/.git" ]; then
-  mkdir -p "$BUILD/proving"
-  git -C "$BUILD/proving" init -q
-  git -C "$BUILD/proving" remote add origin https://github.com/starkware-libs/proving.git
-  git -C "$BUILD/proving" fetch -q --depth 1 origin "$PROVING_REV"
-  git -C "$BUILD/proving" checkout -q FETCH_HEAD
+  if [ ! -d "$BUILD/prover-wasm/.git" ]; then
+    mkdir -p "$BUILD/prover-wasm"
+    git -C "$BUILD/prover-wasm" init -q
+    git -C "$BUILD/prover-wasm" remote add origin "$WASM_URL"
+    git -C "$BUILD/prover-wasm" fetch -q --depth 1 origin "$WASM_REV"
+    git -C "$BUILD/prover-wasm" checkout -q FETCH_HEAD
+  fi
+  [ "$(git -C "$BUILD/prover-wasm" rev-parse HEAD)" = "$WASM_REV" ] || { echo "build/prover-wasm is not at $WASM_REV" >&2; exit 1; }
+  actual="$(shasum -a 256 "$BUILD/prover-wasm/$WASM_PATCH_PATH" | cut -d' ' -f1)"
+  [ "$actual" = "$WASM_PATCH_SHA" ] || { echo "packed-traces patch sha256 $actual differs from pins.json $WASM_PATCH_SHA" >&2; exit 1; }
+  grep -q "\"low_memory_patch_sha256\": \"$PATCH_SHA\"" "$BUILD/prover-wasm/pins.json" || { echo "the browser prover pins another low-memory patch than pins.json" >&2; exit 1; }
+  rm -rf "$BUILD/prover-wasm/build/proving-threads"
+  (cd "$BUILD/prover-wasm" && python3 scripts/prepare-sources.py prover-threads >/dev/null)
+  mv "$BUILD/prover-wasm/build/proving-threads" "$BUILD/proving"
+  FRESH=1
 fi
 src="$BUILD/proving"
 [ "$(git -C "$src" rev-parse HEAD)" = "$PROVING_REV" ] || { echo "build/proving is not at $PROVING_REV" >&2; exit 1; }
@@ -44,20 +62,19 @@ src="$BUILD/proving"
 # The patches stack on the same files, so reverse-applying each one alone cannot prove they are
 # all present; a stamp written after patching does.
 STAMP="$(cat "$ROOT/pins.json" "$ROOT"/patches/proving/*.patch "$0" | python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')"
-if [ -n "$(git -C "$src" status --porcelain)" ]; then
-  # Already patched by an earlier run (or restored from a cache): accept it only if it was
-  # patched from exactly these inputs; anything else is a half-patched or stale tree.
+if [ "${FRESH:-0}" != 1 ]; then
+  # Prepared by an earlier run (or restored from a cache): accept it only if it was patched from
+  # exactly these inputs; anything else is a half-patched or stale tree.
   if [ "$(cat "$src/.snip36-patched" 2>/dev/null)" = "$STAMP" ]; then
     echo "build/proving already patched from the current pins and patches" >&2
   else
-    echo "build/proving has local changes that do not match the current pins and patches; delete the directory and run again" >&2
+    echo "build/proving does not match the current pins and patches; delete the directory and run again" >&2
     exit 1
   fi
 else
-  git -C "$src" apply "$PATCH"
   # Our own portability and memory patches on top (see patches/proving/README.md).
   for extra in "$ROOT"/patches/proving/*.patch; do git -C "$src" apply "$extra"; done
-  # rayon for the spike's thread pool; it is already in Cargo.lock, so only an edge is added.
+  # rayon for the spike's thread pool.
   sed -i.bak 's/^\[dev-dependencies\]$/[dev-dependencies]\nrayon.workspace = true/' "$src/crates/privacy_prove/Cargo.toml"
   rm -f "$src/crates/privacy_prove/Cargo.toml.bak"
   cat >> "$src/Cargo.toml" <<'EOF'
