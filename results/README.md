@@ -382,9 +382,16 @@ require-corp`, and opened in Safari from the measurement app (`-openURL`).
 | Chrome on the Mac (headless, check of the page) | 4 | 26.8 s, 1.60 GB of Wasm memory, stock proof bytes |
 | Safari 26.2 on the iPhone 12 (iOS 26.2), page cross-origin isolated, 4 cores reported | 4, 4, 3, 2 | fails after 7.5 to 16.8 s: `RuntimeError: Out of bounds memory access (evaluating 'wasm.spike_worker()')` |
 | same | 1 | no result: Safari reloaded the page about every 67 s, three times in a row |
+| Safari 26.5 on the iPad Air 5 (iPadOS 26.5), isolated, 8 cores reported | 8 | 45.1 and 49.4 s, 1.77 and 1.74 GB of Wasm memory, stock proof bytes |
+| same | 4 | 61.7 s, 1.61 GB |
+| same | 2 | 93.3 s, 1.52 GB |
 
-So on this phone Safari does not make the proof that the native library makes in 46 s. Not
-found out: whether the out-of-bounds access is Safari 26.2 (Kamui reports Safari 27.3 on a Mac
-working) or the phone's memory, since no Web Inspector was attached. A probe that grows a shared
-`WebAssembly.Memory` and touches it (`probe.html`) lost its page near 1.8 GB; reserving 4 GB
-without touching it worked. Not run: the iPad (not reachable at the time) and a newer iOS.
+So on the iPhone 12 Safari does not make the proof that the native library makes in 46 s, and
+on the iPad Safari makes it in 45 to 49 s where the native library takes 24.5 s, with about the
+same memory (1.6 to 1.7 GB native footprint). The times are the module's own `prove_ms`; loading
+and compiling it took another 15 s or more through the tunnel. Since Safari 26.5 works on the
+iPad, the iPhone's failure is either Safari 26.2 or the phone's 4 GB; which one was not found
+out, since no Web Inspector was attached. A probe that grows a shared `WebAssembly.Memory` and
+touches it (`probe.html`) lost its page near 1.8 GB on the iPhone; reserving 4 GB without
+touching it worked. Not run: an iPhone on a newer iOS. Runs in
+`ipad-air5-safari-threaded-v2.3.1/runs.jsonl`.
