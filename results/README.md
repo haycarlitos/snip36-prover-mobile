@@ -413,3 +413,28 @@ footprint 1.33 GB (1.19 GB at one thread), stock bytes every time.
 
 Runs in
 `ipad-air5-safari-threaded-v2.3.1/runs.jsonl`.
+
+## The threaded browser prover in Chrome on the Galaxy S24 Ultra (2026-12-27)
+
+Same page and module (v2.3.1) as the Safari runs, opened in Chrome 159 through adb, and the
+native app in the same session. The phone was awake, on the charger, with the battery at 4%,
+which may have slowed both.
+
+| how | threads | prove | memory |
+|---|---|---|---|
+| Chrome 159, threaded module | 8 | 103.4, 64.8 and 69.9 s | 1.71 to 1.73 GB of Wasm memory |
+| Chrome 159, threaded module | 4 | 85.7 s | 1.58 GB |
+| native app, packed traces (`packed-8`, `-9`) | all (8) | 45.4 and 44.4 s | 2.15 and 2.16 GB resident |
+
+Every proof is the stock bytes. Loading and compiling the module added 5 to 10 s in Chrome. So
+on this phone the browser finishes, in about one and a half times the native time on its better
+runs, with less memory in the Wasm module than the native process holds. Runs in
+`galaxy-s24u-chrome-threaded-v2.3.1/runs.jsonl`.
+
+### Browser and native, same fixture, same devices
+
+| device | native library | threaded browser module v2.3.1 |
+|---|---|---|
+| iPhone 12, 4 GB | 46 to 49 s, 1.3 GB | no proof: Safari drops the page at 1.55 to 1.8 GB |
+| iPad Air 5, 8 GB | 24.5 s, 1.6 to 1.7 GB | Safari 26.5: 45 to 49 s, 1.75 GB |
+| Galaxy S24 Ultra, 12 GB | 42 to 45 s, 2.15 GB | Chrome 159: 65 to 103 s, 1.72 GB |
