@@ -27,7 +27,7 @@ on a computer or a remote prover:
 ## Status
 
 A measurement spike that grew a library. Measured on real devices (below); not reviewed, not
-audited, API not frozen. Treat `0.1.0` as the version of a prototype. What is missing before
+audited, API not frozen. Treat `0.2.0` as the version of a prototype. What is missing before
 anyone ships it is listed under [Roadmap](#roadmap).
 
 ## Results
