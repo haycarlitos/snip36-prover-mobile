@@ -6,7 +6,7 @@
 #
 #   scripts/prepare-sources.sh [BUILD_DIR]      (default: build)
 #
-# Needs: git, python3, rustup. Installs the pinned nightly if missing.
+# Needs: git, python3 (3.11 or later), rustup. Installs the pinned nightly if missing.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,6 +23,9 @@ WASM_URL="$(pin "['packed_traces_patch']['repository']")"
 WASM_REV="$(pin "['packed_traces_patch']['rev']")"
 WASM_PATCH_PATH="$(pin "['packed_traces_patch']['path']")"
 WASM_PATCH_SHA="$(pin "['packed_traces_patch']['sha256']")"
+
+# The browser prover's prepare-sources.py imports tomllib, which Python has since 3.11.
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || { echo "python3 is $(python3 -V 2>&1); scripts/prepare-sources.sh needs Python 3.11 or later" >&2; exit 1; }
 
 mkdir -p "$BUILD"
 rustup toolchain list | grep -q "^$TOOLCHAIN" || \

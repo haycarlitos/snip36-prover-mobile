@@ -414,6 +414,11 @@ footprint 1.33 GB (1.19 GB at one thread), stock bytes every time.
 Runs in
 `ipad-air5-safari-threaded-v2.3.1/runs.jsonl`.
 
+The page, the probe and the server in `iphone12-safari-threaded-v2.3.1/` were tidied after
+these runs (a reload is reported once with its thread count, a record that was not stored is
+shown, the first probe is gone); the runs above were made with the earlier versions, whose
+records are the `.jsonl` files as they were written.
+
 ## The threaded browser prover in Chrome on the Galaxy S24 Ultra (2026-12-27)
 
 Same page and module (v2.3.1) as the Safari runs, opened in Chrome 159 through adb, interleaved

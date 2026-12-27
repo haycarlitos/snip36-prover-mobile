@@ -1,3 +1,6 @@
+// Serves the bench pages over the browser prover's web/ directory, cross-origin isolated, and
+// appends what they POST to /result to a JSON-lines file.
+//   node server.mjs /path/to/snip-36-prover-wasm/web /path/to/this/directory out.jsonl
 import http from "node:http"; import { readFile, appendFile } from "node:fs/promises"; import path from "node:path";
 const [web, extra, out] = process.argv.slice(2).map((p) => path.resolve(p));
 const types = { ".wasm": "application/wasm", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".zip": "application/zip" };
@@ -6,8 +9,11 @@ http.createServer(async (req, res) => {
   try {
     const name = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (req.method === "POST" && name === "/result") {
-      let body = ""; for await (const c of req) { body += c; if (body.length > 1e6) throw Error(); }
-      await appendFile(out, JSON.stringify({ at: new Date().toISOString(), ...JSON.parse(body) }) + "\n");
+      // 204 only when the record is on disk; the page shows a record that was not stored.
+      try {
+        let body = ""; for await (const c of req) { body += c; if (body.length > 1e6) throw Error("too large"); }
+        await appendFile(out, JSON.stringify({ at: new Date().toISOString(), ...JSON.parse(body) }) + "\n");
+      } catch { res.writeHead(500, headers); return res.end("not stored"); }
       res.writeHead(204, headers); return res.end();
     }
     if (req.method !== "GET") throw Error();

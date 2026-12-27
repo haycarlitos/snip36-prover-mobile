@@ -79,7 +79,7 @@ What the numbers say:
 
 ## Quickstart
 
-Needs git, python3 and rustup; the scripts install the pinned nightly (`rust-toolchain.toml`).
+Needs git, python3 (3.11 or later) and rustup; the scripts install the pinned nightly (`rust-toolchain.toml`).
 
 ```sh
 # 1. The prover sources at the pin, patched (build/proving)
