@@ -145,7 +145,7 @@ never call it from the main thread.
 - The real `prove_jwt` PIE on the phones (kamui#212 adds the export; the apps already take a
   pushed PIE).
 - Why packed traces cost a fifth more time on Android and nothing on the iPad.
-- The browser prover v2.3.0 on the same three devices, for a like-for-like comparison.
+- A 6 GB iPhone in Safari: the threaded browser prover finishes on an 8 GB iPad (45 to 49 s, twice the native time) and is lost on the 4 GB iPhone 12, on iOS 26.2 and 27.3.1 alike.
 - A 6 GB and an 8 GB iPhone.
 - CI: build for both targets on every push and gate on the stock proof hash, as
   `starknet-innovation/proving`'s release gate does.

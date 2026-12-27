@@ -28,5 +28,8 @@ async function run(threads){
   }catch(e){done({kind:'result',ok:false,threads,error:String(e)})}
 }
 for(const n of [...new Set([cores,4,2,1])].filter(n=>n<=16)){const b=document.createElement('button');b.textContent=n+' threads';b.onclick=()=>run(n);$('b').append(b)}
-const q=new URLSearchParams(location.search).get('threads'); if(q) run(Number(q)===0?cores:Number(q));
+const q=new URLSearchParams(location.search).get('threads');
+if(q){ const key='started:'+location.search;
+  if(sessionStorage.getItem(key)){ post({kind:'reloaded',label:new URLSearchParams(location.search).get('label'),after_ms:Date.now()-Number(sessionStorage.getItem(key))}); $('s').textContent='this page was reloaded after it started proving; not starting again'; }
+  else { sessionStorage.setItem(key,String(Date.now())); run(Number(q)===0?cores:Number(q)); } }
 </script>

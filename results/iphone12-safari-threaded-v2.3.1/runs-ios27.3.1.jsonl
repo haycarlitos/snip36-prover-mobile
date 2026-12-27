@@ -1,0 +1,11 @@
+{"at":"2026-12-27T02:34:27.920Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"idle"}
+{"at":"2026-12-27T02:34:49.061Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-ios27b-t0"}
+{"at":"2026-12-27T02:35:39.306Z","kind":"reloaded","label":"iphone12-ios27b-t0","after_ms":50173}
+{"at":"2026-12-27T02:35:39.307Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-ios27b-t0"}
+{"at":"2026-12-27T02:35:52.218Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-ios27b-t2"}
+{"at":"2026-12-27T02:37:01.947Z","kind":"reloaded","label":"iphone12-ios27b-t2","after_ms":69734}
+{"at":"2026-12-27T02:37:02.097Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-ios27b-t2"}
+{"at":"2026-12-27T02:37:15.703Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-ios27b-t1"}
+{"at":"2026-12-27T02:38:51.216Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-ios27b-t1"}
+{"at":"2026-12-27T02:38:51.371Z","kind":"reloaded","label":"iphone12-ios27b-t1","after_ms":95595}
+{"at":"2026-12-27T02:39:17.645Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"idle"}

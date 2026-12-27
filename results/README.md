@@ -382,6 +382,7 @@ require-corp`, and opened in Safari from the measurement app (`-openURL`).
 | Chrome on the Mac (headless, check of the page) | 4 | 26.8 s, 1.60 GB of Wasm memory, stock proof bytes |
 | Safari 26.2 on the iPhone 12 (iOS 26.2), page cross-origin isolated, 4 cores reported | 4, 4, 3, 2 | fails after 7.5 to 16.8 s: `RuntimeError: Out of bounds memory access (evaluating 'wasm.spike_worker()')` |
 | same | 1 | no result: Safari reloaded the page about every 67 s, three times in a row |
+| Safari 27.3.1 on the same iPhone 12 after updating it to iOS 27.3.1 | 4, 2, 1 | no proof: Safari reloaded the page 50, 70 and 96 s after it started proving, one try each, Safari restarted first |
 | Safari 26.5 on the iPad Air 5 (iPadOS 26.5), isolated, 8 cores reported | 8 | 45.1 and 49.4 s, 1.77 and 1.74 GB of Wasm memory, stock proof bytes |
 | same | 4 | 61.7 s, 1.61 GB |
 | same | 2 | 93.3 s, 1.52 GB |
@@ -389,9 +390,20 @@ require-corp`, and opened in Safari from the measurement app (`-openURL`).
 So on the iPhone 12 Safari does not make the proof that the native library makes in 46 s, and
 on the iPad Safari makes it in 45 to 49 s where the native library takes 24.5 s, with about the
 same memory (1.6 to 1.7 GB native footprint). The times are the module's own `prove_ms`; loading
-and compiling it took another 15 s or more through the tunnel. Since Safari 26.5 works on the
-iPad, the iPhone's failure is either Safari 26.2 or the phone's 4 GB; which one was not found
-out, since no Web Inspector was attached. A probe that grows a shared `WebAssembly.Memory` and
-touches it (`probe.html`) lost its page near 1.8 GB on the iPhone; reserving 4 GB without
-touching it worked. Not run: an iPhone on a newer iOS. Runs in
+and compiling it took another 15 s or more through the tunnel. The iPhone was then updated from iOS 26.2 to 27.3.1 to tell Safari's version from the phone's
+4 GB. With Safari 27.3.1 the out-of-bounds error is gone, and the page is lost instead: the page
+marks its tab when it starts proving and reports when it finds the mark on load, which happened
+50 s after the start with 4 threads, 70 s with 2 and 96 s with 1, each in a fresh Safari. No
+proof at any thread count. A first batch on 27.3.1 had older tabs of the same page reloading
+themselves in the background and is kept apart (`runs-ios27.3.1-first-batch.jsonl`). So on a
+4 GB iPhone the limit is the memory Safari gives a page, not the Safari version; the error on
+26.2 was either a bug since fixed or another face of the same limit. The memory at which the page
+is lost was not measured.
+
+The native app on the same phone after the update (`iphone12-ios27-app-transfer-*`), no
+entitlement: 62.2 and 98.2 s with all cores and 155.5 s with one thread right after the update
+and the Safari runs, thermal state `serious`; 48.8 s seven minutes later at `fair`. Peak
+footprint 1.33 GB (1.19 GB at one thread), stock bytes every time.
+
+Runs in
 `ipad-air5-safari-threaded-v2.3.1/runs.jsonl`.
