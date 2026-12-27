@@ -88,8 +88,8 @@ Two things changed after the sections above were written; their numbers are left
   commits are plain Rust. Built on that source tree (`pins.json`, `packed_traces_patch`), the
   native prover gives the stock bytes and the iPhone 12 that Jetsam killed now proves: 46 s with
   all six cores at 1.27 GB, under the default 2.19 GB limit with no entitlement, and 45 to 61 s
-  over five proofs back to back. The iPad Air 5 goes from 3.5 to 3.8 GB to 1.6 to 1.7 GB at the
-  same 25 s; the Galaxy S24 Ultra from 2.88 to 2.15 GB for 42 s instead of 35. Tables in
+  over five proofs back to back. The iPad Air 5 goes from 3.5 to 3.8 GB to 1.6 to 1.7 GB for
+  about 15% more time (24.5 s against 20 to 22 s cold); the Galaxy S24 Ultra from 2.88 to 2.15 GB for 42 s instead of 35. Tables in
   `results/README.md`, last section.
 
 For iOS this turns the answer around: a 4 GB iPhone can make this circuit's proof natively, with

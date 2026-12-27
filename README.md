@@ -59,7 +59,7 @@ What the numbers say:
 - Memory was the constraint, and it is the per-app limit, not the device. With the browser
   prover's packed traces (v2.2.0), which the native library now builds on, a 4 GB iPhone 12 holds
   the proof at 1.3 GB under its default 2.19 GB limit, where Jetsam killed it before. The iPad's
-  peak halves at the same speed; the Galaxy's falls by a quarter for a fifth more time.
+  peak halves and the Galaxy's falls by a quarter, for 15 to 20% more time on both.
 - Fewer threads is the one memory lever on iOS (2.97 GB at 1 thread against 3.5 to 3.8 GB with
   all cores); the exact-size pool is the lever on Android (2.88 against 4.2 to 4.5 GB).
 - Heat did not bite within five back-to-back proofs on the iPad (`nominal` throughout, 19% creep).
@@ -144,7 +144,6 @@ never call it from the main thread.
 
 - The real `prove_jwt` PIE on the phones (kamui#212 adds the export; the apps already take a
   pushed PIE).
-- Why packed traces cost a fifth more time on Android and nothing on the iPad.
 - A 6 GB iPhone in Safari: the threaded browser prover finishes on an 8 GB iPad (45 to 49 s, twice the native time) and is lost on the 4 GB iPhone 12, on iOS 26.2 and 27.3.1 alike.
 - A 6 GB and an 8 GB iPhone.
 - CI: build for both targets on every push and gate on the stock proof hash, as

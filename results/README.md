@@ -359,14 +359,34 @@ So on Android the peak falls by a quarter and the proof takes about a fifth long
 packed runs came one after another and ended warmer. Four earlier packed runs the same day
 (`packed`, `-2`, `-3`, `-4`) took 118 s (the phone dozed), 72.1, 61.3 and 55.8 s at 2.04 to
 2.21 GB, with many other apps open on the phone; the previous build was not run in that state,
-so they say nothing about the patch. Why the packed build costs more time on Android than on
-iOS (nothing on the iPad at all cores) was not looked into; Bionic's allocator under eight
-threads is one candidate, since the browser prover needed per-thread free lists for its own
-(v2.3.0, WebAssembly only).
+so they say nothing about the patch. The iPad pays too, once cold runs are compared; see "Where the extra time of
+packed traces goes" below.
 
 Trap in the Android script: after `am force-stop` and `am start`, the app sometimes sat idle
 with the autostart extras lost; sending the same `am start` again started the proof. Seen four
 times this session, cause not found.
+
+## Where the extra time of packed traces goes (Mac, 2026-12-27)
+
+The packed-traces build is slower everywhere, not on Android alone: 19% on the Mac, about 20% on
+the Galaxy, and about 15% on the iPad once its cold runs are compared (20.4 to 21.8 s before,
+24.5 and 24.8 s after; the "same speed" read above set them against a range that included hot
+runs). Looked at on the Mac, 12 threads, same fixture:
+
+- `/usr/bin/time`: 119 s of CPU in 12.2 s before, 136 s in 15.2 s after. So the build does about
+  14% more work and uses its threads a little less well (9.0 cores on average against 9.8).
+- A 1 ms `sample` of both: the Merkle hashing is unchanged (30.6k samples each), the FFT loops
+  take twice as many (8.0k to 16.6k: columns are no longer kept, so they are transformed again
+  where they are read), and waiting threads go from 21k to 30k.
+- Raising the three batch limits of the patch (`SOURCED_BATCH` 16 to 64, `REGROWN_BATCH` 8 to 32,
+  `MAX_BATCH_BYTES` 64 to 512 MiB) through an experimental switch changed neither the time
+  (13.9 to 14.0 s) nor the peak (2.3 to 2.5 GB).
+- Making sourced columns keep their stripe 0, the path the patch still has, gave 13.6 s against
+  14.0 s for about the same peak: 3%.
+
+Every variant gave the stock proof bytes. So the cost is the patch's trade of time for memory,
+spread over the prover, and no setting of it recovers the old speed; none of these experiments is
+in the tree. Bionic's allocator, the earlier guess for Android, is not needed to explain it.
 
 ## The threaded browser prover in Safari on the iPhone 12 (2026-12-26)
 
