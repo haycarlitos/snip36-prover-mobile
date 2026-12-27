@@ -4,7 +4,7 @@ members = ["crates/snip36-prover-core", "crates/snip36-prover-ffi"]
 exclude = ["tools/memhog", "build"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/haycarlitos/snip36-prover-mobile"

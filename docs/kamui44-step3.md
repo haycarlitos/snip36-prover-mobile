@@ -73,15 +73,38 @@ execution step before the proof from 31 executions and 71 RPC calls to 1 and 13.
    phones cannot make the login proof". This library is the piece that sentence is missing,
    and the Expo package's native shell is one place it could live.
 
+## Update, 2026-12-25: packed traces, and the iPhone 12 proves
+
+Two things changed after the sections above were written; their numbers are left as measured.
+
+- **The browser prover has threads.** Kamui's keychain can serve v2.1.0 to v2.3.0, a second module
+  with threads and 32-bit memory. Its `CLIENT_PROVING.md` reports about 1.7 GB of Wasm memory for
+  a login proof, 20 s on an M3 Max, 44 to 54 s for a public transaction on a Pixel 11 Pro and 114
+  to 160 s for a login on the Pixel 7a. Chrome on an Android phone with 8 GB is offered the
+  sign-in; iPhones and iPads are refused because nobody has measured one. So "phones cannot make
+  the login proof" no longer holds for Android, and the 10 to 20 times of reading 1 is against
+  v1.1.2 only.
+- **The same memory work fits the native library.** v2.2.0's packed traces and batched trace
+  commits are plain Rust. Built on that source tree (`pins.json`, `packed_traces_patch`), the
+  native prover gives the stock bytes and the iPhone 12 that Jetsam killed now proves: 46 s with
+  all six cores at 1.27 GB, under the default 2.19 GB limit with no entitlement, and 45 to 61 s
+  over five proofs back to back. The iPad Air 5 goes from 3.5 to 3.8 GB to 1.6 to 1.7 GB for
+  about 15% more time (24.5 s against 20 to 22 s cold); the Galaxy S24 Ultra from 2.88 to 2.15 GB for 42 s instead of 35. Tables in
+  `results/README.md`, last section.
+
+For iOS this turns the answer around: a 4 GB iPhone can make this circuit's proof natively, with
+memory to spare. What remains to know is how Safari does with the threaded module on the same
+phone, since that would need no app.
+
 ## Open
 
 - A `prove_jwt` PIE for the phones: the fork branch `keychain-measure-pie-export` adds
-  `KAMUI_EXPORT_PIE=1` to the measuring sign-in (downloads the PIE and the browser's proof, Sepolia
-  only, tests pass), and both phone apps take a PIE pushed from the Mac (validated on the Galaxy and the iPad with the transfer fixture under another name: same proof bytes). What is left is running
+  `KAMUI_EXPORT_PIE=1` to the measuring sign-in (kamui#212; since its review the user ticks a box first and saves each
+  file with a button, Sepolia only, tests pass), and both phone apps take a PIE pushed from the Mac (validated on the Galaxy and the iPad with the transfer fixture under another name: same proof bytes). What is left is running
   it: on sepolia.kamui.page with both settings on for a day, or locally once the pepper service
   allows `http://localhost:5173`. JWT and pepper stay on the measuring machine
   (`docs/prove-jwt-pie.md`).
 - A 6 GB iPhone (12 Pro, 13 Pro, 14, 15) and an 8 GB one (15 Pro or later): `os_proc_available_memory`
-  and the thread count that fits. The 4 GB iPhone 12 is measured and out.
+  and the thread count that fits. The 4 GB iPhone 12 was out when this was written and proves since the update above.
 - Hot-phone runs on an iPhone (the iPad stayed `nominal` over five consecutive proofs) and low-battery runs; a run with two large apps in the background on Android.
 - Where the library should live (haycarlitos now; starknet-innovation if wanted).

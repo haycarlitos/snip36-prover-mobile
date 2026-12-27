@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @StateObject private var runner = ProverRunner()
@@ -49,6 +50,12 @@ struct ContentView: View {
     /// -fixture NAME proves Documents/NAME.pie.zip (or the bundled NAME.pie.zip).
     private func autostartIfAsked() {
         let d = UserDefaults.standard
+        // -openURL URL hands a page to Safari, to measure the browser prover on the same device
+        // without touching the screen.
+        if let text = d.string(forKey: "openURL"), let url = URL(string: text) {
+            UIApplication.shared.open(url)
+            return
+        }
         guard d.bool(forKey: "autostart"), !runner.running else { return }
         // Read into locals: a @State write is not guaranteed to read back inside the same call.
         let t = d.object(forKey: "threads") == nil ? threads : UInt32(max(0, min(8, d.integer(forKey: "threads"))))

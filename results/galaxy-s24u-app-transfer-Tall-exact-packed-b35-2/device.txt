@@ -1,0 +1,5 @@
+  level: 31
+  temperature: 325
+  mWakefulness=Awake
+SM-S928B
+17

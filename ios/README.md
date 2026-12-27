@@ -60,6 +60,11 @@ the entitlement (it is in the Xcode-managed profile) and it raised the limit fro
    proof, pulls `Documents/result-*.json` with devicectl into `results/NAME/result.json` and prints
    one summary line. Keep the app in the foreground with the screen on: the runner disables the
    idle timer, but iOS kills a background process using 80% CPU for 60 s.
+   To compare with a browser prover on the same device, `-openURL URL` makes the app hand a page
+   to Safari instead of proving: `xcrun devicectl device process launch --device UDID
+   --terminate-existing org.snip36.proverspike -- -openURL "https://..."`. The Safari runs in
+   `results/README.md` were started this way (`results/iphone12-safari-threaded-v2.3.1/` has the
+   page and its server).
 7. Without the Mac: tap "Prove" in the app. Results: Files app > On My iPad > Prover Spike, or
    Finder > device > Files. If the app dies without a result, the Jetsam report is in Settings >
    Privacy & Security > Analytics & Improvements > Analytics Data (`JetsamEvent-*.ips`), or

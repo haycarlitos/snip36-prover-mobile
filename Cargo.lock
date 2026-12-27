@@ -4049,7 +4049,7 @@ dependencies = [
 
 [[package]]
 name = "snip36-prover-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "cairo-vm",
  "privacy-circuit-verify",
@@ -4062,7 +4062,7 @@ dependencies = [
 
 [[package]]
 name = "snip36-prover-ffi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "snip36-prover-core",

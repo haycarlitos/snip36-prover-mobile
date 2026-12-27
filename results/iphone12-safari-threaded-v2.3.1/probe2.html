@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><pre id="o">probing…</pre>
+<script type="module">
+// Grows a WebAssembly.Memory 64 MB at a time, fills each step with random bytes and reports it.
+// ?mode=plain for a memory that is not shared; &label=NAME tags the records; &again=1 runs a
+// finished attempt once more.
+const q=new URLSearchParams(location.search), label=q.get('label'), shared=q.get('mode')!=='plain';
+const post=(o)=>fetch('/result',{method:'POST',body:JSON.stringify({label,...o}),keepalive:true}).then((r)=>r.ok,()=>false);
+const say=(t)=>{document.getElementById('o').textContent=t};
+const key='probe:'+q.get('mode')+':'+label;
+const state=q.get('again')?null:sessionStorage.getItem(key);
+if(state==='done'){ say('this attempt finished before; add &again=1 to run it once more'); }
+else if(state==='running'){
+  // The page went away in the middle: the browser dropped it, or someone reloaded it. Which of
+  // the two is not known from here.
+  sessionStorage.setItem(key,'done'); await post({kind:'probe-reloaded'}); say('loaded again in the middle of an attempt; not running again');
+} else {
+  sessionStorage.setItem(key,'running');
+  await post({kind:'probe-start',shared,ua:navigator.userAgent,isolated:crossOriginIsolated});
+  // Random bytes, so the system cannot compress the pages away.
+  const block=new Uint8Array(1<<20); for(let i=0;i<block.length;i+=65536) crypto.getRandomValues(block.subarray(i,i+65536));
+  let m,pages=192,err=null; try{m=new WebAssembly.Memory({initial:192,maximum:65535,shared})}catch(e){err='create: '+e}
+  try{ while(!err && pages<65535){ const step=Math.min(1024,65535-pages); m.grow(step);
+      const v=new Uint8Array(m.buffer); for(let off=pages*65536; off+block.length<=(pages+step)*65536; off+=block.length) v.set(block,off);
+      pages+=step; await post({kind:'probe-progress',mb:Math.round(pages/16)}); say(Math.round(pages/16)+' MB'); } }catch(e){err=String(e)}
+  sessionStorage.setItem(key,'done');
+  const stored=await post({kind:'probe-end',mb:Math.round(pages/16),err});
+  say(`ended at ${Math.round(pages/16)} MB${err?' with '+err:''}${stored?'':' (the record was NOT saved)'}`);
+}
+</script>

@@ -302,3 +302,168 @@ locked phone takes 1.6 times longer, so a host that proves in the background sho
 and the Android script now records `mWakefulness` in `device.txt` and warns when it is not
 `Awake`.
 
+
+## Packed traces from the browser prover (2026-12-25): the iPhone 12 proves
+
+The browser prover's v2.2.0 keeps trace columns and lookup tables packed in as many bits as their
+values need and commits traces in batches (`snip-36-prover-wasm`, `patches/prover/threads.patch`,
+pinned at v2.3.0 in `pins.json`). The patch is plain Rust, not WebAssembly code, and the native
+library builds on the same source tree unchanged. Same fixture, same apps, exact pool; every proof
+is the stock bytes, and the withdraw fixture too on the Mac.
+
+Mac M3 Pro, `prove_fixture`, peak memory footprint from `/usr/bin/time -l`, one run each:
+
+| threads | before | with packed traces |
+|---|---|---|
+| 1 | 64.3 s, 3.89 GB | 77.0 s, 2.71 GB |
+| 2 | 34.9 s, 3.97 GB | 40.9 s, 2.41 GB |
+| 4 | 19.6 s, 3.93 GB | 22.9 s, 2.78 GB |
+| all (12) | 11.7 s, 3.96 GB | 13.9 s, 2.37 GB |
+
+iPhone 12 (A14, 4 GB, iOS 26.2), the app. With the `increased-memory-limit` entitlement 2.45 GB
+are available at start, without it 2.19 GB:
+
+| threads | before | with packed traces | peak footprint |
+|---|---|---|---|
+| 1, entitlement | killed at 41 to 47 s | 107.7, 110.8, 114.5 and 115.7 s | 1.17 to 1.21 GB |
+| 2, entitlement | | 79.7 s | 1.18 GB |
+| 4, entitlement | | 63.1 s | 1.22 GB |
+| all (6), entitlement | | 53.1 s | 1.29 GB |
+| all, no entitlement | | 45.9 s | 1.27 GB |
+| 1, no entitlement | | 120.7 s | 1.24 GB |
+| all, no entitlement, five back to back | | 45.3, 48.9, 60.7, 60.1 and 55.6 s | 1.26 to 1.33 GB |
+
+The phone that Jetsam killed at its limit now finishes with about 0.9 GB to spare under the
+default limit, so no entitlement is needed. Thermal state was `nominal` after every single run;
+in the five back to back it reached `fair` from the third, the time rose by a third, and nothing
+was killed. The peak fell by more on the phone than on the Mac (2.1 GB at the kill against
+1.2 GB), which was not looked into.
+
+iPad Air 5 (M1, 8 GB, iPadOS 26.5), the app, entitlement, `nominal` throughout:
+
+| threads | before | with packed traces |
+|---|---|---|
+| all (8) | 20.4 to 26 s, 3.5 to 3.8 GB | 24.5 and 24.8 s, 1.62 and 1.74 GB |
+| 2 | 47 s, 3.35 GB | 52.7 s, 1.52 GB |
+| 1 | 84 s, 2.97 GB | 98.3 s, 1.50 GB |
+
+Galaxy S24 Ultra (12 GB, Android 17), the app, all cores, on battery, screen on, over Wi-Fi adb,
+the two builds interleaved in one session (2026-12-26):
+
+| build | prove | VmHWM | thermal status at end |
+|---|---|---|---|
+| before (`pair-old-1`, `-2`) | 34.4 and 35.2 s | 2.89 and 2.88 GB | 0 |
+| packed traces (`packed-5`, `-6`, `-7`) | 41.9, 41.8 and 43.2 s | 2.13 to 2.16 GB | 2 |
+
+So on Android the peak falls by a quarter and the proof takes about a fifth longer; the three
+packed runs came one after another and ended warmer. Four earlier packed runs the same day
+(`packed`, `-2`, `-3`, `-4`) took 118 s (the phone dozed), 72.1, 61.3 and 55.8 s at 2.04 to
+2.21 GB, with many other apps open on the phone; the previous build was not run in that state,
+so they say nothing about the patch. The iPad pays too, once cold runs are compared; see "Where the extra time of
+packed traces goes" below.
+
+Trap in the Android script: after `am force-stop` and `am start`, the app sometimes sat idle
+with the autostart extras lost; sending the same `am start` again started the proof. Seen four
+times this session, cause not found.
+
+## Where the extra time of packed traces goes (Mac, 2026-12-27)
+
+The packed-traces build is slower everywhere, not on Android alone: 19% on the Mac, about 20% on
+the Galaxy, and about 15% on the iPad once its cold runs are compared (20.4 to 21.8 s before,
+24.5 and 24.8 s after; the "same speed" read above set them against a range that included hot
+runs). Looked at on the Mac, 12 threads, same fixture:
+
+- `/usr/bin/time`: 119 s of CPU in 12.2 s before, 136 s in 15.2 s after. So the build does about
+  14% more work and uses its threads a little less well (9.0 cores on average against 9.8).
+- A 1 ms `sample` of both: the Merkle hashing is unchanged (30.6k samples each), the FFT loops
+  take twice as many (8.0k to 16.6k: columns are no longer kept, so they are transformed again
+  where they are read), and waiting threads go from 21k to 30k.
+- Raising the three batch limits of the patch (`SOURCED_BATCH` 16 to 64, `REGROWN_BATCH` 8 to 32,
+  `MAX_BATCH_BYTES` 64 to 512 MiB) through an experimental switch changed neither the time
+  (13.9 to 14.0 s) nor the peak (2.3 to 2.5 GB).
+- Making sourced columns keep their stripe 0, the path the patch still has, gave 13.6 s against
+  14.0 s for about the same peak: 3%.
+
+Every variant gave the stock proof bytes. So the cost is the patch's trade of time for memory,
+spread over the prover, and no setting of it recovers the old speed; none of these experiments is
+in the tree. Bionic's allocator, the earlier guess for Android, is not needed to explain it.
+
+## The threaded browser prover in Safari on the iPhone 12 (2026-12-26)
+
+For comparison with the native rows above: the browser prover's threaded module, release v2.3.1
+(`threaded-prover.wasm`, SHA-256 `34a84ae9...`, checked against that repository's `assets.json`),
+through its own unchanged `public-prover-worker.mjs`, on the same `strk20-transfer.pie.zip`. The
+page (`iphone12-safari-threaded-v2.3.1/bench.html`) was served from the Mac behind an HTTPS
+tunnel with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
+require-corp`, and opened in Safari from the measurement app (`-openURL`).
+
+| where | threads | result |
+|---|---|---|
+| Chrome on the Mac (headless, check of the page) | 4 | 26.8 s, 1.60 GB of Wasm memory, stock proof bytes |
+| Safari 26.2 on the iPhone 12 (iOS 26.2), page cross-origin isolated, 4 cores reported | 4, 4, 3, 2 | fails after 7.5 to 16.8 s: `RuntimeError: Out of bounds memory access (evaluating 'wasm.spike_worker()')` |
+| same | 1 | no result: Safari reloaded the page about every 67 s, three times in a row |
+| Safari 27.3.1 on the same iPhone 12 after updating it to iOS 27.3.1 | 4, 2, 1 | no proof: Safari reloaded the page 50, 70 and 96 s after it started proving, one try each, Safari restarted first |
+| Safari 26.5 on the iPad Air 5 (iPadOS 26.5), isolated, 8 cores reported | 8 | 45.1 and 49.4 s, 1.77 and 1.74 GB of Wasm memory, stock proof bytes |
+| same | 4 | 61.7 s, 1.61 GB |
+| same | 2 | 93.3 s, 1.52 GB |
+
+So on the iPhone 12 Safari does not make the proof that the native library makes in 46 s, and
+on the iPad Safari makes it in 45 to 49 s where the native library takes 24.5 s, with about the
+same memory (1.6 to 1.7 GB native footprint). The times are the module's own `prove_ms`; loading
+and compiling it took another 15 s or more through the tunnel. The iPhone was then updated from iOS 26.2 to 27.3.1 to tell Safari's version from the phone's
+4 GB. With Safari 27.3.1 the out-of-bounds error is gone, and the page is lost instead: the page
+marks its tab when it starts proving and reports when it finds the mark on load, which happened
+50 s after the start with 4 threads, 70 s with 2 and 96 s with 1, each in a fresh Safari. No
+proof at any thread count. A first batch on 27.3.1 had older tabs of the same page reloading
+themselves in the background and is kept apart (`runs-ios27.3.1-first-batch.jsonl`). So on a
+4 GB iPhone the limit is the memory Safari gives a page, not the Safari version; the error on
+26.2 was either a bug since fixed or another face of the same limit.
+
+How much a page may hold there, measured with `probe2.html` on iOS 27.3.1: it grows a
+`WebAssembly.Memory` 64 MB at a time, fills each step with random bytes so the system cannot
+compress them, and reports each step. Safari reloaded the page after the report at 1,548 MB
+(shared), 1,548 MB (not shared) and 1,740 MB (shared), each in a freshly started Safari. So the
+page is lost between about 1.55 and 1.8 GB of touched Wasm memory, and the threaded module used
+1.52 to 1.77 GB on the iPad: it sits on that limit (`runs-ios27.3.1-memory-probe.jsonl`).
+
+The native app on the same phone after the update (`iphone12-ios27-app-transfer-*`), no
+entitlement: 62.2 and 98.2 s with all cores and 155.5 s with one thread right after the update
+and the Safari runs, thermal state `serious`; 48.8 s seven minutes later at `fair`. Peak
+footprint 1.33 GB (1.19 GB at one thread), stock bytes every time.
+
+Runs in
+`ipad-air5-safari-threaded-v2.3.1/runs.jsonl`.
+
+The page, the probe and the server in `iphone12-safari-threaded-v2.3.1/` were tidied after
+these runs (a reload is reported once with its thread count, a record that was not stored is
+shown, the first probe is gone); the runs above were made with the earlier versions, whose
+records are the `.jsonl` files as they were written.
+
+## The threaded browser prover in Chrome on the Galaxy S24 Ultra (2026-12-27)
+
+Same page and module (v2.3.1) as the Safari runs, opened in Chrome 159 through adb, interleaved
+with the native app. Phone awake, on battery at 35 to 28%, screen timeout raised for the session.
+
+| how | threads | prove | memory |
+|---|---|---|---|
+| Chrome 159, threaded module | 8 | 56.3, 55.5, 60.5 and 58.1 s | 1.68 to 1.73 GB of Wasm memory |
+| native app, packed traces (`packed-b35-1`, `-2`, `-3`) | all (8) | 41.1, 41.3 and 44.4 s | 2.16 to 2.18 GB resident |
+
+Every proof is the stock bytes. Loading and compiling the module added 6 to 8 s in Chrome. So on
+this phone the browser takes about 1.4 times the native time, and its Wasm memory is smaller
+than what the native process holds. Runs in
+`galaxy-s24u-chrome-threaded-v2.3.1/runs-battery35.jsonl`; one Chrome run of that session failed
+before proving with `Failed to fetch` (the PIE download) and is in the file.
+
+An earlier session the same day, with the battery at 4% on the charger
+(`runs-battery4.jsonl`, `packed-8`, `-9`), was slower and uneven: Chrome 103.4, 64.8 and 69.9 s
+with 8 threads and 85.7 s with 4; native 45.4 and 44.4 s. A first try at 35% lost three of five
+runs to the phone's 30 s screen timeout (a native run in Doze took 68 s) and is not counted.
+
+### Browser and native, same fixture, same devices
+
+| device | native library | threaded browser module v2.3.1 |
+|---|---|---|
+| iPhone 12, 4 GB | 46 to 49 s, 1.3 GB | no proof: Safari drops the page at 1.55 to 1.8 GB |
+| iPad Air 5, 8 GB | 24.5 s, 1.6 to 1.7 GB | Safari 26.5: 45 to 49 s, 1.75 GB |
+| Galaxy S24 Ultra, 12 GB | 41 to 44 s, 2.16 GB | Chrome 159: 55 to 60 s, 1.7 GB |

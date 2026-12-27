@@ -17,7 +17,8 @@ Any Starknet wallet that makes SNIP-36 proofs and wants to make them on the user
 on a computer or a remote prover:
 
 - [Kamui](https://github.com/starknet-innovation/kamui): creating an account or adding a phone
-  through Google needs the `prove_jwt` proof, which today only a desktop browser can make
+  through Google needs the `prove_jwt` proof, which a desktop browser makes and, since prover
+  v2.1.0 (2026-12-25), Chrome on an Android phone with 8 GB; iPhones and iPads are not offered it
   ([kamui#44](https://github.com/starknet-innovation/kamui/issues/44)). This repository is step 3
   of that issue.
 - Bramble and other wallets that do STRK20 privacy transfers and currently prove remotely.
@@ -26,31 +27,39 @@ on a computer or a remote prover:
 ## Status
 
 A measurement spike that grew a library. Measured on real devices (below); not reviewed, not
-audited, API not frozen. Treat `0.1.0` as the version of a prototype. What is missing before
+audited, API not frozen. Treat `0.2.0` as the version of a prototype. What is missing before
 anyone ships it is listed under [Roadmap](#roadmap).
 
 ## Results
 
 Public STRK20 transfer fixture, same recursive circuit as the login proof, proving revision
 `9ec459a7` (SHARP 8.0.2 RC1, the circuit Sepolia and mainnet accept since 2026-12-22/23) plus the
-low-memory V2 patch. Every finished proof hashes to the stock value and verifies on the device.
+low-memory V2 patch; the rows marked packed traces also have the browser prover's v2.2.0 memory
+work, which the library builds on since 2026-12-25. Every finished proof hashes to the stock value and verifies on the device.
 Details and every result file: [`results/README.md`](results/README.md).
 
 | Device | How | Prove | Peak memory | Per-app limit | Killed? |
 |---|---|---|---|---|---|
 | Pixel 7a, 8 GB (Kamui's step 1b, for comparison) | Chrome, Wasm, prover v1.1.2 | 451 s | 3.69 GB | | no |
 | Galaxy S24 Ultra, 12 GB, Android 17 | Compose app, foreground service | 36 to 38 s charging, 44 to 49 s on battery | 2.88 GB resident (exact pool), 4.2 to 4.5 GB (stock pool) | no low-memory callback | no |
+| Galaxy S24 Ultra, packed traces | same app, on battery | 42 to 43 s (34 to 35 s without, same session) | 2.13 to 2.16 GB resident | | no |
 | iPad Air 5 (M1), 8 GB, iPadOS 26.5 | SwiftUI app, free Personal Team | 21 to 26 s all cores, 47 s at 2 threads, 84 s at 1 | 3.5 to 3.8 GB footprint; 3.35 GB at 2 threads, 2.97 GB at 1 | 5.36 GB default, 8.58 GB with `increased-memory-limit` | no |
+| iPad Air 5, packed traces | same app | 24.5 and 24.8 s all cores, 98 s at 1 thread | 1.62 to 1.74 GB; 1.50 GB at 1 thread | | no |
 | iPhone 12 (A14), 4 GB, iOS 26.2 | same app, 1 thread | killed at 41 s | 2.1 GB before the kill | 2.19 GB default, 2.46 GB with the entitlement | yes, Jetsam `per-process-limit` |
+| iPhone 12, packed traces | same app, no entitlement | 46 s all cores (45 to 61 s over five back to back), 108 to 121 s at 1 thread | 1.27 GB, 1.2 GB at 1 thread | 2.19 GB default | no |
 | Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |
 
 What the numbers say:
 
-- Native is 10 to 20 times faster than the browser on the same class of phone, and it runs on iOS,
-  where the browser path cannot (Safari has no memory64).
-- Memory is the constraint and it is the per-app limit, not the device. Android fits an 8 GB
-  phone with the exact-size pool. iOS fits an 8 GB iPad with room; a 4 GB iPhone cannot hold the
-  proof even at one thread. A 6 GB iPhone is the floor to measure next.
+- Against the browser prover of the first comparison (v1.1.2, 451 s on a Pixel 7a) native is 10
+  to 20 times faster. The browser has moved since: v2.3.0 has threads and 32-bit memory, Kamui
+  reports about 1.7 GB of Wasm memory for the login proof, 44 to 54 s on a Pixel 11 Pro and 114
+  to 160 s on the Pixel 7a, and no measurement on an iPhone. The same devices have not been
+  measured with both.
+- Memory was the constraint, and it is the per-app limit, not the device. With the browser
+  prover's packed traces (v2.2.0), which the native library now builds on, a 4 GB iPhone 12 holds
+  the proof at 1.3 GB under its default 2.19 GB limit, where Jetsam killed it before. The iPad's
+  peak halves and the Galaxy's falls by a quarter, for 15 to 20% more time on both.
 - Fewer threads is the one memory lever on iOS (2.97 GB at 1 thread against 3.5 to 3.8 GB with
   all cores); the exact-size pool is the lever on Android (2.88 against 4.2 to 4.5 GB).
 - Heat did not bite within five back-to-back proofs on the iPad (`nominal` throughout, 19% creep).
@@ -58,8 +67,9 @@ What the numbers say:
 ## How the proofs stay byte-identical
 
 - [`pins.json`](pins.json) names the exact `starkware-libs/proving` revision, the toolchain, the
-  SHA-256 of the low-memory V2 patch from `snip-36-prover-backend`, and the stock proof hashes
-  the phone builds must reproduce. `scripts/prepare-sources.sh` refuses a patch whose hash differs.
+  SHA-256 of the low-memory V2 patch from `snip-36-prover-backend`, the revision and SHA-256 of
+  the browser prover's packed-traces patch (`snip-36-prover-wasm` v2.3.0), and the stock proof
+  hashes the phone builds must reproduce. `scripts/prepare-sources.sh` refuses a patch whose hash differs.
 - [`patches/proving/`](patches/proving/README.md) holds the two patches of this repository on top
   of that: `madvise` and `malloc_trim` compiled for `target_os = "android"` (the backend's patch
   only covered `linux`), and an exact-size column pool behind a runtime switch. Neither
@@ -69,7 +79,7 @@ What the numbers say:
 
 ## Quickstart
 
-Needs git, python3 and rustup; the scripts install the pinned nightly (`rust-toolchain.toml`).
+Needs git, python3 (3.11 or later) and rustup; the scripts install the pinned nightly (`rust-toolchain.toml`).
 
 ```sh
 # 1. The prover sources at the pin, patched (build/proving)
@@ -134,6 +144,7 @@ never call it from the main thread.
 
 - The real `prove_jwt` PIE on the phones (kamui#212 adds the export; the apps already take a
   pushed PIE).
+- A 6 GB iPhone in Safari: the threaded browser prover finishes on an 8 GB iPad (45 to 49 s, twice the native time) and is lost on the 4 GB iPhone 12, on iOS 26.2 and 27.3.1 alike.
 - A 6 GB and an 8 GB iPhone.
 - CI: build for both targets on every push and gate on the stock proof hash, as
   `starknet-innovation/proving`'s release gate does.

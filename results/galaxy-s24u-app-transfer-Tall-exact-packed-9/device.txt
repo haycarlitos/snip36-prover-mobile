@@ -1,0 +1,5 @@
+  level: 4
+  temperature: 371
+  mWakefulness=Awake
+SM-S928B
+17

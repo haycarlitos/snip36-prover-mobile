@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threaded prover bench</title>
+<style>body{font:16px system-ui;margin:16px}button{font-size:18px;margin:6px;padding:12px 18px}pre{white-space:pre-wrap;font-size:13px}</style>
+<h3>Threaded browser prover, strk20-transfer</h3>
+<p id="env"></p>
+<div id="b"></div>
+<p id="s">idle</p><p id="saved"></p><pre id="o"></pre>
+<script type="module">
+// ?threads=N (0 = all cores) starts one proof by itself; &label=NAME tags every record.
+// Records go to POST /result on the serving machine (server.mjs) and stay on the page.
+const $=(i)=>document.getElementById(i), cores=navigator.hardwareConcurrency||2;
+const query=new URLSearchParams(location.search), label=query.get('label');
+$('env').textContent=`isolated=${crossOriginIsolated} SAB=${typeof SharedArrayBuffer} cores=${cores} deviceMemory=${navigator.deviceMemory??'n/a'}`;
+// True when the serving machine stored the record.
+async function post(record){
+  try{ return (await fetch('/result',{method:'POST',body:JSON.stringify({label,...record})})).ok }catch{ return false }
+}
+// A terminal record that was not stored can be sent again without proving again.
+async function save(record){
+  $('saved').textContent='saving the record…';
+  if(await post(record)){ $('saved').textContent='record saved'; return }
+  $('saved').textContent='the record was NOT saved on the serving machine. ';
+  const again=document.createElement('button'); again.textContent='Send it again'; again.onclick=()=>save(record); $('saved').append(again);
+}
+post({kind:'open',ua:navigator.userAgent,isolated:crossOriginIsolated,cores});
+try{await navigator.wakeLock?.request('screen')}catch{}
+// What this tab was doing, so a reload in the middle of a proof can be told from a finished one.
+const KEY='bench-run';
+const mark=(state)=>state?sessionStorage.setItem(KEY,JSON.stringify(state)):sessionStorage.removeItem(KEY);
+async function run(threads){
+  for(const x of document.querySelectorAll('#b button'))x.disabled=true;
+  const t0=performance.now(); mark({threads,started:Date.now(),search:location.search});
+  $('s').textContent=`proving with ${threads} threads…`;
+  const tick=setInterval(()=>{$('s').textContent=`proving with ${threads} threads… ${Math.round((performance.now()-t0)/1000)} s`},1000);
+  let finished=false;
+  const done=(fields)=>{
+    if(finished)return; finished=true; clearInterval(tick); mark(null);
+    const record={kind:'result',threads,wall_ms:Math.round(performance.now()-t0),...fields};
+    $('s').textContent=record.ok?'done':'failed';
+    $('o').textContent=JSON.stringify({label,...record},null,1)+'\n\n'+$('o').textContent;
+    save(record);
+    for(const x of document.querySelectorAll('#b button'))x.disabled=false;
+  };
+  try{
+    const pie=await (await fetch('./strk20-transfer.pie.zip')).arrayBuffer();
+    const w=new Worker('./public-prover-worker.mjs',{type:'module'});
+    w.onerror=(e)=>{done({ok:false,error:'worker error '+(e.message||'')});w.terminate()};
+    w.onmessage=({data})=>{
+      if(data.kind==='proof'){done({ok:true,...data.report});w.terminate()}
+      else if(data.kind==='error'||data.kind==='panic'){done({ok:false,error:data.error||data.message,code:data.code});w.terminate()}
+    };
+    w.postMessage({id:'bench',pie,build:'threads',threads},[pie]);
+  }catch(e){done({ok:false,error:String(e)})}
+}
+for(const n of [...new Set([cores,4,2,1])].filter(n=>n<=16)){const b=document.createElement('button');b.textContent=n+' threads';b.onclick=()=>run(n);$('b').append(b)}
+// A mark still there on load means the page went away while it proved: the browser dropped it,
+// or someone reloaded it. It is reported once and nothing starts again by itself.
+const left=JSON.parse(sessionStorage.getItem(KEY)||'null');
+if(left){
+  mark(null);
+  post({kind:'reloaded',threads:left.threads,after_ms:Date.now()-left.started,same_query:left.search===location.search});
+  $('s').textContent=`this page went away ${Math.round((Date.now()-left.started)/1000)} s into a proof with ${left.threads} threads and was loaded again; nothing was started`;
+} else if(query.get('threads')!==null && !sessionStorage.getItem('bench-auto:'+location.search)){
+  // Once per tab and query: reloading a finished run does not prove again.
+  sessionStorage.setItem('bench-auto:'+location.search,'1');
+  const n=Number(query.get('threads')); run(n===0?cores:n);
+}
+</script>

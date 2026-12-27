@@ -186,13 +186,15 @@ fn available_memory_impl() -> u64 {
 }
 
 /// The library version and the prover it was built from: the `starkware-libs/proving` revision
-/// and the low-memory patch release, both read from `pins.json` by `build.rs`.
+/// the low-memory patch release and the browser prover release whose packed traces it builds on,
+/// all read from `pins.json` by `build.rs`.
 #[uniffi::export]
 pub fn version() -> String {
     format!(
-        "snip36-prover-mobile {} / starkware-libs/proving {} + low-memory {} + exact-pool switch",
+        "snip36-prover-mobile {} / starkware-libs/proving {} + low-memory {} + packed traces (snip-36-prover-wasm {}) + exact-pool switch",
         env!("CARGO_PKG_VERSION"),
         env!("SNIP36_PROVING_REV"),
-        env!("SNIP36_LOW_MEMORY_RELEASE")
+        env!("SNIP36_LOW_MEMORY_RELEASE"),
+        env!("SNIP36_PACKED_TRACES_RELEASE")
     )
 }

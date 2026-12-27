@@ -11,6 +11,14 @@
     "path": "vendor/low-memory-prover/proving-v2.patch",
     "sha256": "f77c20e574838651a48dd6cb3c46347de03d9b2ffc10444e74d518deb9e8c751"
   },
+  "packed_traces_patch": {
+    "repository": "https://github.com/starknet-innovation/snip-36-prover-wasm",
+    "release": "v2.3.0",
+    "rev": "8bd787d0c1e23c8a17de7da5d165010c54480219",
+    "path": "patches/prover/threads.patch",
+    "sha256": "3711024df08b3e7a92d8a3707d32a03acf17333201bf3390325c65edceb54a00",
+    "note": "the browser prover's threaded source tree, prepared by that repository's scripts/prepare-sources.py prover-threads: the low-memory patch above, plus trace columns and lookup tables kept packed and traces committed in batches (v2.2.0). Same proof bytes."
+  },
   "fixtures": {
     "path": "vendor/low-memory-prover/check/fixtures",
     "stock_v2_proof_sha256": {
@@ -22,7 +30,6 @@
     "crates/privacy_prove/examples/spike_phone.rs (new, from spike/spike_phone.rs)",
     "crates/privacy_prove/Cargo.toml: rayon.workspace = true under [dev-dependencies]",
     "Cargo.toml: [profile.phone] inherits release, lto thin, codegen-units 1, panic abort",
-    "Cargo.lock: one line, rayon listed under privacy-prove",
     "patches/proving/0001-android-madvise.patch: madvise and trim_heap (mallopt M_PURGE) compiled for target_os android",
     "patches/proving/0002-exact-pool-switch.patch: stwo::prover::mempool::set_exact_pool(bool) makes the column pool allocate exact sizes"
   ]

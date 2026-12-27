@@ -162,12 +162,13 @@ jobs:
           (cd out && sha256sum * > SHA256SUMS)
           rev=$(python3 -c "import json; print(json.load(open('pins.json'))['proving']['rev'][:12])")
           patch=$(python3 -c "import json; print(json.load(open('pins.json'))['low_memory_patch']['release'])")
+          packed=$(python3 -c "import json; print(json.load(open('pins.json'))['packed_traces_patch']['release'])")
           tc=$(python3 -c "import json; print(json.load(open('pins.json'))['proving']['toolchain'])")
           hash=$(python3 -c "import json; print(json.load(open('pins.json'))['fixtures']['stock_v2_proof_sha256']['strk20-transfer'])")
           cat > notes.md <<EOF
           The SNIP-36 recursive prover as an in-process library for Android (arm64-v8a) and iOS (device and simulator), with UniFFI bindings.
 
-          Built from \`starkware-libs/proving\` at \`$rev\` with the low-memory patch \`$patch\` from \`snip-36-prover-backend\` and the two local patches in \`patches/proving/\`. Toolchain \`$tc\`.
+          Built from \`starkware-libs/proving\` at \`$rev\` with the low-memory patch \`$patch\` from \`snip-36-prover-backend\`, the packed traces of \`snip-36-prover-wasm\` \`$packed\` and the two local patches in \`patches/proving/\`. Toolchain \`$tc\`.
 
           Proofs are byte-identical to the stock prover: this run proved \`strk20-transfer.pie.zip\` on the host and got \`$hash\`.
 

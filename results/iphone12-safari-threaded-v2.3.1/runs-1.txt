@@ -1,0 +1,5 @@
+First batch, 2026-12-27T00:54Z to 00:59Z, copied from the session log (the file was truncated before it was saved):
+threads 4 (all cores reported): failed after 7539 ms, RuntimeError: Out of bounds memory access (evaluating 'wasm.spike_worker()')
+threads 2: failed after 8241 ms, same error
+threads 1: no result; the page reported "open" again at 00:57:38, 00:58:45 and 00:59:52 (reloaded by Safari)
+User agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1, crossOriginIsolated true, hardwareConcurrency 4
