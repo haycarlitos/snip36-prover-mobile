@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><pre id="o">probing…</pre>
+<script type="module">
+const q=new URLSearchParams(location.search), label=q.get('label'), shared=q.get('mode')!=='plain';
+const post=(o)=>fetch('/result',{method:'POST',body:JSON.stringify({label,...o}),keepalive:true}).catch(()=>{});
+const key='probe:'+location.search;
+if(sessionStorage.getItem(key)){ await post({kind:'probe-reloaded'}); document.getElementById('o').textContent='reloaded after a kill; not running again'; }
+else { sessionStorage.setItem(key,'1');
+  await post({kind:'probe-start',shared,ua:navigator.userAgent,isolated:crossOriginIsolated});
+  // Random bytes, so the system cannot compress the pages away.
+  const block=new Uint8Array(1<<20); for(let i=0;i<block.length;i+=65536) crypto.getRandomValues(block.subarray(i,i+65536));
+  let m,pages=192,err=null; try{m=new WebAssembly.Memory({initial:192,maximum:65535,shared})}catch(e){err='create: '+e}
+  try{ while(!err && pages<65535){ const step=Math.min(1024,65535-pages); m.grow(step);
+      const v=new Uint8Array(m.buffer); for(let off=pages*65536; off+block.length<=(pages+step)*65536; off+=block.length) v.set(block,off);
+      pages+=step; await post({kind:'probe-progress',mb:Math.round(pages/16)}); document.getElementById('o').textContent=Math.round(pages/16)+' MB'; } }catch(e){err=String(e)}
+  await post({kind:'probe-end',mb:Math.round(pages/16),err}); }
+</script>

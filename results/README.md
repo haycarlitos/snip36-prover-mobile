@@ -397,8 +397,14 @@ marks its tab when it starts proving and reports when it finds the mark on load,
 proof at any thread count. A first batch on 27.3.1 had older tabs of the same page reloading
 themselves in the background and is kept apart (`runs-ios27.3.1-first-batch.jsonl`). So on a
 4 GB iPhone the limit is the memory Safari gives a page, not the Safari version; the error on
-26.2 was either a bug since fixed or another face of the same limit. The memory at which the page
-is lost was not measured.
+26.2 was either a bug since fixed or another face of the same limit.
+
+How much a page may hold there, measured with `probe2.html` on iOS 27.3.1: it grows a
+`WebAssembly.Memory` 64 MB at a time, fills each step with random bytes so the system cannot
+compress them, and reports each step. Safari reloaded the page after the report at 1,548 MB
+(shared), 1,548 MB (not shared) and 1,740 MB (shared), each in a freshly started Safari. So the
+page is lost between about 1.55 and 1.8 GB of touched Wasm memory, and the threaded module used
+1.52 to 1.77 GB on the iPad: it sits on that limit (`runs-ios27.3.1-memory-probe.jsonl`).
 
 The native app on the same phone after the update (`iphone12-ios27-app-transfer-*`), no
 entitlement: 62.2 and 98.2 s with all cores and 155.5 s with one thread right after the update
