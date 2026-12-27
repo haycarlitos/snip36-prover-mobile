@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threaded prover bench</title>
+<style>body{font:16px system-ui;margin:16px}button{font-size:18px;margin:6px;padding:12px 18px}pre{white-space:pre-wrap;font-size:13px}</style>
+<h3>Threaded browser prover, strk20-transfer</h3>
+<p id="env"></p>
+<div id="b"></div>
+<p id="s">idle</p><pre id="o"></pre>
+<script type="module">
+const $=(i)=>document.getElementById(i), cores=navigator.hardwareConcurrency||2;
+$('env').textContent=`isolated=${crossOriginIsolated} SAB=${typeof SharedArrayBuffer} cores=${cores} deviceMemory=${navigator.deviceMemory??'n/a'}`;
+const post=(o)=>fetch('/result',{method:'POST',body:JSON.stringify(o)}).catch(()=>{});
+post({kind:'open',ua:navigator.userAgent,isolated:crossOriginIsolated,cores,label:new URLSearchParams(location.search).get('label')});
+let lock=null; try{lock=await navigator.wakeLock?.request('screen')}catch{}
+async function run(threads){
+  for(const x of document.querySelectorAll('button'))x.disabled=true;
+  const t0=performance.now(); $('s').textContent=`proving with ${threads} threads…`;
+  const tick=setInterval(()=>{$('s').textContent=`proving with ${threads} threads… ${Math.round((performance.now()-t0)/1000)} s`},1000);
+  const done=(o)=>{clearInterval(tick);$('s').textContent=o.ok?'done':'failed';$('o').textContent=JSON.stringify(o,null,1)+'\n\n'+$('o').textContent;post(o);for(const x of document.querySelectorAll('button'))x.disabled=false;};
+  try{
+    const pie=await (await fetch('./strk20-transfer.pie.zip')).arrayBuffer();
+    const w=new Worker('./public-prover-worker.mjs',{type:'module'});
+    w.onerror=(e)=>{done({kind:'result',ok:false,threads,error:'worker error '+(e.message||'')});w.terminate()};
+    w.onmessage=({data})=>{
+      if(data.kind==='proof'){const r=data.report;done({kind:'result',ok:true,label:new URLSearchParams(location.search).get('label'),threads,wall_ms:Math.round(performance.now()-t0),...r});w.terminate()}
+      else if(data.kind==='error'||data.kind==='panic'){done({kind:'result',ok:false,label:new URLSearchParams(location.search).get('label'),threads,wall_ms:Math.round(performance.now()-t0),error:data.error||data.message,code:data.code});w.terminate()}
+    };
+    w.postMessage({id:'bench',pie,build:'threads',threads},[pie]);
+  }catch(e){done({kind:'result',ok:false,threads,error:String(e)})}
+}
+for(const n of [...new Set([cores,4,2,1])].filter(n=>n<=16)){const b=document.createElement('button');b.textContent=n+' threads';b.onclick=()=>run(n);$('b').append(b)}
+const q=new URLSearchParams(location.search).get('threads'); if(q) run(Number(q)===0?cores:Number(q));
+</script>

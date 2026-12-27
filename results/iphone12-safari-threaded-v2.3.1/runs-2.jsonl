@@ -1,0 +1,88 @@
+{"at":"2026-12-27T01:04:24.242Z","label":"iphone12-shared-touch","kind":"probe-start","mode":"shared-touch"}
+{"at":"2026-12-27T01:04:24.471Z","label":"iphone12-shared-touch","kind":"progress","mb":140}
+{"at":"2026-12-27T01:04:24.700Z","label":"iphone12-shared-touch","kind":"progress","mb":268}
+{"at":"2026-12-27T01:04:24.940Z","label":"iphone12-shared-touch","kind":"progress","mb":396}
+{"at":"2026-12-27T01:04:25.188Z","label":"iphone12-shared-touch","kind":"progress","mb":524}
+{"at":"2026-12-27T01:04:25.437Z","label":"iphone12-shared-touch","kind":"progress","mb":652}
+{"at":"2026-12-27T01:04:25.694Z","label":"iphone12-shared-touch","kind":"progress","mb":780}
+{"at":"2026-12-27T01:04:25.955Z","label":"iphone12-shared-touch","kind":"progress","mb":908}
+{"at":"2026-12-27T01:04:26.208Z","label":"iphone12-shared-touch","kind":"progress","mb":1036}
+{"at":"2026-12-27T01:04:26.471Z","label":"iphone12-shared-touch","kind":"progress","mb":1164}
+{"at":"2026-12-27T01:04:26.743Z","label":"iphone12-shared-touch","kind":"progress","mb":1292}
+{"at":"2026-12-27T01:04:27.017Z","label":"iphone12-shared-touch","kind":"progress","mb":1420}
+{"at":"2026-12-27T01:04:27.287Z","label":"iphone12-shared-touch","kind":"progress","mb":1548}
+{"at":"2026-12-27T01:04:27.548Z","label":"iphone12-shared-touch","kind":"progress","mb":1676}
+{"at":"2026-12-27T01:04:27.801Z","label":"iphone12-shared-touch","kind":"progress","mb":1804}
+{"at":"2026-12-27T01:04:29.684Z","label":"iphone12-shared-touch","kind":"probe-start","mode":"shared-touch"}
+{"at":"2026-12-27T01:04:29.987Z","label":"iphone12-shared-touch","kind":"probe","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"shared-touch":{"skipped":"page was reloaded after a kill"}}
+{"at":"2026-12-27T01:04:54.405Z","label":"iphone12-plain-touch","kind":"probe-start","mode":"plain-touch"}
+{"at":"2026-12-27T01:04:54.620Z","label":"iphone12-plain-touch","kind":"progress","mb":140}
+{"at":"2026-12-27T01:04:55.213Z","label":"iphone12-plain-touch","kind":"progress","mb":268}
+{"at":"2026-12-27T01:04:55.442Z","label":"iphone12-plain-touch","kind":"progress","mb":396}
+{"at":"2026-12-27T01:04:55.665Z","label":"iphone12-plain-touch","kind":"progress","mb":524}
+{"at":"2026-12-27T01:04:55.888Z","label":"iphone12-plain-touch","kind":"progress","mb":652}
+{"at":"2026-12-27T01:04:56.132Z","label":"iphone12-plain-touch","kind":"progress","mb":780}
+{"at":"2026-12-27T01:04:56.371Z","label":"iphone12-plain-touch","kind":"progress","mb":908}
+{"at":"2026-12-27T01:04:56.600Z","label":"iphone12-plain-touch","kind":"progress","mb":1036}
+{"at":"2026-12-27T01:04:56.830Z","label":"iphone12-plain-touch","kind":"progress","mb":1164}
+{"at":"2026-12-27T01:04:57.078Z","label":"iphone12-plain-touch","kind":"progress","mb":1292}
+{"at":"2026-12-27T01:04:57.311Z","label":"iphone12-plain-touch","kind":"progress","mb":1420}
+{"at":"2026-12-27T01:04:57.887Z","label":"iphone12-plain-touch","kind":"progress","mb":1548}
+{"at":"2026-12-27T01:04:58.138Z","label":"iphone12-plain-touch","kind":"progress","mb":1676}
+{"at":"2026-12-27T01:04:58.375Z","label":"iphone12-plain-touch","kind":"progress","mb":1804}
+{"at":"2026-12-27T01:04:58.603Z","label":"iphone12-plain-touch","kind":"progress","mb":1932}
+{"at":"2026-12-27T01:04:58.847Z","label":"iphone12-plain-touch","kind":"progress","mb":2060}
+{"at":"2026-12-27T01:04:59.087Z","label":"iphone12-plain-touch","kind":"progress","mb":2188}
+{"at":"2026-12-27T01:04:59.320Z","label":"iphone12-plain-touch","kind":"progress","mb":2316}
+{"at":"2026-12-27T01:04:59.559Z","label":"iphone12-plain-touch","kind":"progress","mb":2444}
+{"at":"2026-12-27T01:04:59.800Z","label":"iphone12-plain-touch","kind":"progress","mb":2572}
+{"at":"2026-12-27T01:05:00.044Z","label":"iphone12-plain-touch","kind":"progress","mb":2700}
+{"at":"2026-12-27T01:05:00.651Z","label":"iphone12-plain-touch","kind":"progress","mb":2828}
+{"at":"2026-12-27T01:05:00.957Z","label":"iphone12-plain-touch","kind":"progress","mb":2956}
+{"at":"2026-12-27T01:05:01.196Z","label":"iphone12-plain-touch","kind":"progress","mb":3084}
+{"at":"2026-12-27T01:05:01.778Z","label":"iphone12-plain-touch","kind":"progress","mb":3212}
+{"at":"2026-12-27T01:05:02.084Z","label":"iphone12-plain-touch","kind":"progress","mb":3340}
+{"at":"2026-12-27T01:05:02.362Z","label":"iphone12-plain-touch","kind":"progress","mb":3468}
+{"at":"2026-12-27T01:05:02.619Z","label":"iphone12-plain-touch","kind":"progress","mb":3596}
+{"at":"2026-12-27T01:05:02.882Z","label":"iphone12-plain-touch","kind":"progress","mb":3724}
+{"at":"2026-12-27T01:05:03.142Z","label":"iphone12-plain-touch","kind":"progress","mb":3852}
+{"at":"2026-12-27T01:05:03.402Z","label":"iphone12-plain-touch","kind":"progress","mb":3980}
+{"at":"2026-12-27T01:05:03.675Z","label":"iphone12-plain-touch","kind":"probe","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"plain-touch":{"mb":4096,"err":null}}
+{"at":"2026-12-27T01:05:18.592Z","label":"iphone12-plain-touch","kind":"probe-start","mode":"plain-touch"}
+{"at":"2026-12-27T01:05:18.822Z","label":"iphone12-plain-touch","kind":"progress","mb":140}
+{"at":"2026-12-27T01:05:19.079Z","label":"iphone12-plain-touch","kind":"progress","mb":268}
+{"at":"2026-12-27T01:05:19.331Z","label":"iphone12-plain-touch","kind":"progress","mb":396}
+{"at":"2026-12-27T01:05:19.587Z","label":"iphone12-plain-touch","kind":"progress","mb":524}
+{"at":"2026-12-27T01:05:19.852Z","label":"iphone12-plain-touch","kind":"progress","mb":652}
+{"at":"2026-12-27T01:05:20.103Z","label":"iphone12-plain-touch","kind":"progress","mb":780}
+{"at":"2026-12-27T01:05:20.344Z","label":"iphone12-plain-touch","kind":"progress","mb":908}
+{"at":"2026-12-27T01:05:20.580Z","label":"iphone12-plain-touch","kind":"progress","mb":1036}
+{"at":"2026-12-27T01:05:20.815Z","label":"iphone12-plain-touch","kind":"progress","mb":1164}
+{"at":"2026-12-27T01:05:21.067Z","label":"iphone12-plain-touch","kind":"progress","mb":1292}
+{"at":"2026-12-27T01:05:21.316Z","label":"iphone12-plain-touch","kind":"progress","mb":1420}
+{"at":"2026-12-27T01:05:21.574Z","label":"iphone12-plain-touch","kind":"progress","mb":1548}
+{"at":"2026-12-27T01:05:21.829Z","label":"iphone12-plain-touch","kind":"progress","mb":1676}
+{"at":"2026-12-27T01:05:22.154Z","label":"iphone12-plain-touch","kind":"progress","mb":1804}
+{"at":"2026-12-27T01:05:22.425Z","label":"iphone12-plain-touch","kind":"progress","mb":1932}
+{"at":"2026-12-27T01:05:22.771Z","label":"iphone12-plain-touch","kind":"progress","mb":2060}
+{"at":"2026-12-27T01:05:23.100Z","label":"iphone12-plain-touch","kind":"progress","mb":2188}
+{"at":"2026-12-27T01:05:23.405Z","label":"iphone12-plain-touch","kind":"progress","mb":2316}
+{"at":"2026-12-27T01:05:23.725Z","label":"iphone12-plain-touch","kind":"progress","mb":2444}
+{"at":"2026-12-27T01:05:23.973Z","label":"iphone12-plain-touch","kind":"progress","mb":2572}
+{"at":"2026-12-27T01:05:24.346Z","label":"iphone12-plain-touch","kind":"progress","mb":2700}
+{"at":"2026-12-27T01:05:24.673Z","label":"iphone12-plain-touch","kind":"progress","mb":2828}
+{"at":"2026-12-27T01:05:24.933Z","label":"iphone12-plain-touch","kind":"progress","mb":2956}
+{"at":"2026-12-27T01:05:25.201Z","label":"iphone12-plain-touch","kind":"progress","mb":3084}
+{"at":"2026-12-27T01:05:25.459Z","label":"iphone12-plain-touch","kind":"progress","mb":3212}
+{"at":"2026-12-27T01:05:25.722Z","label":"iphone12-plain-touch","kind":"progress","mb":3340}
+{"at":"2026-12-27T01:05:25.994Z","label":"iphone12-plain-touch","kind":"progress","mb":3468}
+{"at":"2026-12-27T01:05:26.284Z","label":"iphone12-plain-touch","kind":"progress","mb":3596}
+{"at":"2026-12-27T01:05:26.535Z","label":"iphone12-plain-touch","kind":"progress","mb":3724}
+{"at":"2026-12-27T01:05:26.788Z","label":"iphone12-plain-touch","kind":"progress","mb":3852}
+{"at":"2026-12-27T01:05:27.067Z","label":"iphone12-plain-touch","kind":"progress","mb":3980}
+{"at":"2026-12-27T01:05:27.358Z","label":"iphone12-plain-touch","kind":"probe","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"plain-touch":{"mb":4096,"err":null}}
+{"at":"2026-12-27T01:05:47.788Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-t4-b"}
+{"at":"2026-12-27T01:06:01.374Z","kind":"result","ok":false,"label":"iphone12-t4-b","threads":4,"wall_ms":13547,"error":"Error: RuntimeError: Out of bounds memory access (evaluating 'wasm.spike_worker()')"}
+{"at":"2026-12-27T01:06:09.851Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"iphone12-t3-b"}
+{"at":"2026-12-27T01:06:26.629Z","kind":"result","ok":false,"label":"iphone12-t3-b","threads":3,"wall_ms":16779,"error":"Error: RuntimeError: Out of bounds memory access (evaluating 'wasm.spike_worker()')"}
+{"at":"2026-12-27T01:06:32.519Z","kind":"open","ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","isolated":true,"cores":4,"label":"idle"}
