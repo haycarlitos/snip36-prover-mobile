@@ -77,4 +77,5 @@ parsing in Cairo), so the recursion leg is the same and the leaf is bigger. The 
 run of step 1b peaked at 3.69 GB for it, against 2.68 to 3.34 GB for the STRK20 fixtures in the
 same WASM prover. The expectation here was a similar margin natively; measured, the peak on the
 phones hardly moves, and with all cores the proof takes 23 to 46% longer than the transfer on the
-iPhone 12, 6 to 13% on the iPad and 6 to 24% on the Galaxy (`results/README.md`, last section).
+iPhone 12, 6 to 13% on the iPad and 6 to 24% on the Galaxy leaving out its first run
+(`results/README.md`, last section).
