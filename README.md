@@ -32,7 +32,7 @@ anyone ships it is listed under [Roadmap](#roadmap).
 
 ## Results
 
-Public STRK20 transfer fixture, same recursive circuit as the login proof, proving revision
+Public STRK20 transfer fixture unless the row says login, same recursive circuit as the login proof, proving revision
 `9ec459a7` (SHARP 8.0.2 RC1, the circuit Sepolia and mainnet accept since 2026-12-22/23) plus the
 low-memory V2 patch; the rows marked packed traces also have the browser prover's v2.2.0 memory
 work, which the library builds on since 2026-12-25. Every finished proof hashes to the stock value and verifies on the device.
@@ -47,10 +47,15 @@ Details and every result file: [`results/README.md`](results/README.md).
 | iPad Air 5, packed traces | same app | 24.5 and 24.8 s all cores, 98 s at 1 thread | 1.62 to 1.74 GB; 1.50 GB at 1 thread | | no |
 | iPhone 12 (A14), 4 GB, iOS 26.2 | same app, 1 thread | killed at 41 s | 2.1 GB before the kill | 2.19 GB default, 2.46 GB with the entitlement | yes, Jetsam `per-process-limit` |
 | iPhone 12, packed traces | same app, no entitlement | 46 s all cores (45 to 61 s over five back to back), 108 to 121 s at 1 thread | 1.27 GB, 1.2 GB at 1 thread | 2.19 GB default | no |
+| **Kamui's login (`prove_jwt`)**, iPhone 12 | same app, no entitlement, packed traces | 60 and 67 s all cores | 1.34 GB | 2.18 GB available at start, default limit | no |
+| Kamui's login, iPad Air 5 | same app, packed traces | 26 and 28 s all cores | 1.70 to 1.79 GB | | no |
+| Kamui's login, Galaxy S24 Ultra | same app, packed traces, on battery | 47 to 51 s, 61 s on the first run | 2.11 to 2.20 GB | | no |
 | Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |
 
 What the numbers say:
 
+- Kamui's own login proof, from two PIEs with an invented login, fits a 4 GB iPhone with 0.8 GB to
+  spare, and on all three devices it is byte for byte the proof the browser prover makes.
 - Against the browser prover of the first comparison (v1.1.2, 451 s on a Pixel 7a) native is 10
   to 20 times faster. The browser has moved since: v2.3.0 has threads and 32-bit memory, Kamui
   reports about 1.7 GB of Wasm memory for the login proof, 44 to 54 s on a Pixel 11 Pro and 114
@@ -142,8 +147,6 @@ never call it from the main thread.
 
 ## Roadmap
 
-- The real `prove_jwt` PIE on the phones (kamui#212 adds the export; the apps already take a
-  pushed PIE).
 - A 6 GB iPhone in Safari: the threaded browser prover finishes on an 8 GB iPad (45 to 49 s, twice the native time) and is lost on the 4 GB iPhone 12, on iOS 26.2 and 27.3.1 alike.
 - A 6 GB and an 8 GB iPhone.
 - CI: build for both targets on every push and gate on the stock proof hash, as

@@ -5,6 +5,10 @@ starknet-innovation/kamui#44 asks for the proof Kamui actually makes at sign-in:
 execution over a Google id token and the user's pepper. Kamui keeps neither on disk, so the PIE
 has to be taken from a live measuring sign-in. This is the route, end to end.
 
+**Update, 2026-12-28:** the login was measured with two PIEs made from an invented login instead,
+so no real token or pepper was involved; results in `results/README.md`, last section. The
+export below was not needed for that and kamui#212 is not merged.
+
 ## 1. Get the PIE and the browser's proof out of the keychain
 
 The keychain's measuring sign-in (`KAMUI_MEASURE_PROOF=1`, Sepolia only, issue #44 step 1) makes
@@ -71,5 +75,7 @@ backend's `/relay` would accept. The phone also verifies the proof itself (`veri
 The `prove_jwt` PIE is larger than the STRK20 transfer (RSA-2048 signature check plus the JWT
 parsing in Cairo), so the recursion leg is the same and the leaf is bigger. The Pixel 7a Chrome
 run of step 1b peaked at 3.69 GB for it, against 2.68 to 3.34 GB for the STRK20 fixtures in the
-same WASM prover; expect the native figures to move by a similar margin over the transfer rows in
-`results/README.md`.
+same WASM prover. The expectation here was a similar margin natively; measured, the peak on the
+phones hardly moves, and with all cores the proof takes 23 to 46% longer than the transfer on the
+iPhone 12, 6 to 13% on the iPad and 6 to 24% on the Galaxy leaving out its first run
+(`results/README.md`, last section).
