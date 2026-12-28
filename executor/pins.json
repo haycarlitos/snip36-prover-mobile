@@ -1,0 +1,24 @@
+{
+  "sequencer": {
+    "repository": "https://github.com/starkware-libs/sequencer",
+    "rev": "148de44521b49e32c5a675e287572768932cc99e",
+    "virtual_os_program_hash": "0x1c7be3225dfb33359b3ba9ffbe1542b7da27879b6d89f47b967e512463fd324",
+    "note": "patched into the browser_virtual_os crate by snip-36-prover-wasm (patches/executor) at the revision ../pins.json pins as packed_traces_patch.rev, then by patches/sequencer here"
+  },
+  "captures": {
+    "path": "build/prover-wasm/fixtures",
+    "balance": {
+      "file": "captured-execution.json",
+      "pie_sha256": "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "proof_sha256": "96a2e7bdb96aa7cb41e50d605a30bc08922a015949c0f3ead05cca15f6192d89"
+    },
+    "heads": {
+      "file": "coinflip/heads.json",
+      "pie_sha256": "b1f45fdd39f26fa25dde218fed754bd4e9088e06ac5ac95b6b19e339013ce58c"
+    },
+    "tails": {
+      "file": "coinflip/tails.json",
+      "pie_sha256": "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b"
+    }
+  }
+}

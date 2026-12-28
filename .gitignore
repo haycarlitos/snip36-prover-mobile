@@ -13,3 +13,5 @@ proof.bin
 /android/ProverSpike/app/build/
 /android/ProverSpike/build/
 /ios/ProverSpike/ProverSpike.xcodeproj/
+/target-android-executor/
+/target-ios-executor/

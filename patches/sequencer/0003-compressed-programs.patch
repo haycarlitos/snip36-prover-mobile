@@ -1,0 +1,84 @@
+diff --git a/crates/apollo_starknet_os_program/Cargo.toml b/crates/apollo_starknet_os_program/Cargo.toml
+index e014b8b..5f7e712 100644
+--- a/crates/apollo_starknet_os_program/Cargo.toml
++++ b/crates/apollo_starknet_os_program/Cargo.toml
+@@ -21,7 +21,7 @@ serde_json.workspace = true
+ starknet-types-core.workspace = true
+ thiserror.workspace = true
+ 
+-[target.'cfg(target_family = "wasm")'.dependencies]
++[target.'cfg(all())'.dependencies]
+ flate2.workspace = true
+ 
+ [build-dependencies]
+diff --git a/crates/apollo_starknet_os_program/build/compile_program.rs b/crates/apollo_starknet_os_program/build/compile_program.rs
+index d8de65f..0bdcad3 100644
+--- a/crates/apollo_starknet_os_program/build/compile_program.rs
++++ b/crates/apollo_starknet_os_program/build/compile_program.rs
+@@ -37,7 +37,7 @@ pub async fn compile_and_output_program(
+     );
+     // Browser packaging only: retain the compiler output, compressed losslessly.
+     // Native program loading and Cairo compilation are unchanged.
+-    if std::env::var("CARGO_CFG_TARGET_FAMILY").as_deref() == Ok("wasm") {
++    if true {
+         use std::io::{Read, Write};
+         // The compiler records absolute source paths in debug_info filenames: the program's
+         // Cairo root (random for the virtual OS, inside the checkout otherwise) and the
+diff --git a/crates/apollo_starknet_os_program/src/lib.rs b/crates/apollo_starknet_os_program/src/lib.rs
+index 1728294..80d0435 100644
+--- a/crates/apollo_starknet_os_program/src/lib.rs
++++ b/crates/apollo_starknet_os_program/src/lib.rs
+@@ -38,25 +38,25 @@ pub const VIRTUAL_OS_PROGRAM_BYTES: &[u8] =
+     include_bytes!(concat!(env!("OUT_DIR"), "/virtual_os_bytes"));
+ 
+ pub static OS_PROGRAM: LazyLock<Program> = LazyLock::new(|| {
+-    #[cfg(not(target_family = "wasm"))]
++    #[cfg(any())]
+     let bytes = OS_PROGRAM_BYTES;
+-    #[cfg(target_family = "wasm")]
++    #[cfg(all())]
+     let bytes = decompress_browser_program(include_bytes!(concat!(env!("OUT_DIR"), "/starknet_os_bytes.gz")));
+     Program::from_bytes(&bytes[..], Some("main"))
+         .expect("Failed to load the OS bytes.")
+ });
+ pub static AGGREGATOR_PROGRAM: LazyLock<Program> = LazyLock::new(|| {
+-    #[cfg(not(target_family = "wasm"))]
++    #[cfg(any())]
+     let bytes = AGGREGATOR_PROGRAM_BYTES;
+-    #[cfg(target_family = "wasm")]
++    #[cfg(all())]
+     let bytes = decompress_browser_program(include_bytes!(concat!(env!("OUT_DIR"), "/starknet_aggregator_bytes.gz")));
+     Program::from_bytes(&bytes[..], Some("main"))
+         .expect("Failed to load the aggregator bytes.")
+ });
+ pub static VIRTUAL_OS_PROGRAM: LazyLock<Program> = LazyLock::new(|| {
+-    #[cfg(not(target_family = "wasm"))]
++    #[cfg(any())]
+     let bytes = VIRTUAL_OS_PROGRAM_BYTES;
+-    #[cfg(target_family = "wasm")]
++    #[cfg(all())]
+     let bytes = decompress_browser_program(include_bytes!(concat!(env!("OUT_DIR"), "/virtual_os_bytes.gz")));
+     Program::from_bytes(&bytes[..], Some("main"))
+         .expect("Failed to load the virtual OS bytes.")
+@@ -69,7 +69,7 @@ pub static PROGRAM_HASHES: LazyLock<ProgramHashes> = LazyLock::new(|| {
+         .expect("Failed to deserialize program_hash.json.")
+ });
+ 
+-#[cfg(target_family = "wasm")]
++#[cfg(all())]
+ fn decompress_browser_program(compressed: &[u8]) -> Vec<u8> {
+     use std::io::Read;
+     let mut bytes=Vec::new();
+diff --git a/crates/browser_virtual_os/Cargo.toml b/crates/browser_virtual_os/Cargo.toml
+index f8cdc65..4fff50a 100644
+--- a/crates/browser_virtual_os/Cargo.toml
++++ b/crates/browser_virtual_os/Cargo.toml
+@@ -3,7 +3,7 @@ name = "browser_virtual_os"
+ version = "0.1.0"
+ edition = "2024"
+ [lib]
+-crate-type = ["cdylib", "rlib"]
++crate-type = ["rlib"]
+ [dependencies]
+ cairo-lang-starknet-classes.workspace = true
+ cairo-lang-utils.workspace = true

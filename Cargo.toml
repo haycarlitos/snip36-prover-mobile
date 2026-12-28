@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/snip36-prover-core", "crates/snip36-prover-ffi"]
-exclude = ["tools/memhog", "build"]
+exclude = ["tools/memhog", "build", "executor"]
 
 [workspace.package]
 version = "0.2.0"

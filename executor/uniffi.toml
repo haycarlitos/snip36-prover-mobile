@@ -1,0 +1,10 @@
+# Binding names, parallel to crates/snip36-prover-ffi/uniffi.toml.
+
+[bindings.kotlin]
+package_name = "org.snip36.executor"
+cdylib_name = "snip36_executor"
+
+[bindings.swift]
+module_name = "Snip36Executor"
+ffi_module_name = "snip36_executorFFI"
+ffi_module_filename = "snip36_executorFFI"
