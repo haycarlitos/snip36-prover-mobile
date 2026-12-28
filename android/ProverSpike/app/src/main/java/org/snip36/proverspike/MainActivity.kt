@@ -51,7 +51,8 @@ class MainActivity : ComponentActivity() {
         setContent { MaterialTheme { Screen() } }
         if (intent?.getBooleanExtra("autostart", false) == true) {
             startProof(intent.getIntExtra("threads", 0), intent.getBooleanExtra("exact", true),
-                intent.getStringExtra("variant") ?: "app-auto", intent.getStringExtra("fixture"))
+                intent.getStringExtra("variant") ?: "app-auto", intent.getStringExtra("fixture"),
+                intent.getIntExtra("executions", 0), intent.getBooleanExtra("prove", true))
         }
     }
 
@@ -59,16 +60,20 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra("autostart", false)) {
             startProof(intent.getIntExtra("threads", 0), intent.getBooleanExtra("exact", true),
-                intent.getStringExtra("variant") ?: "app-auto", intent.getStringExtra("fixture"))
+                intent.getStringExtra("variant") ?: "app-auto", intent.getStringExtra("fixture"),
+                intent.getIntExtra("executions", 0), intent.getBooleanExtra("prove", true))
         }
     }
 
     /** fixture: a file name in this app's external files dir or in assets; null means the bundled fixture. */
-    private fun startProof(threads: Int, exact: Boolean, variant: String, fixture: String? = null) {
+    private fun startProof(threads: Int, exact: Boolean, variant: String, fixture: String? = null,
+                           executions: Int = 0, prove: Boolean = true) {
         val i = Intent(this, ProverService::class.java)
             .putExtra(ProverService.EXTRA_THREADS, threads)
             .putExtra(ProverService.EXTRA_EXACT, exact)
             .putExtra(ProverService.EXTRA_VARIANT, variant)
+            .putExtra(ProverService.EXTRA_EXECUTIONS, executions)
+            .putExtra(ProverService.EXTRA_PROVE, prove)
         if (fixture != null) i.putExtra(ProverService.EXTRA_FIXTURE, fixture)
         startForegroundService(i)
     }

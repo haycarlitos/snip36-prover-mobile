@@ -11,6 +11,10 @@ StarkWare prover's, so nothing downstream (relay, verifier, contracts) has to ch
 The host application owns every secret. This library never sees a JWT, a pepper or a key; it is
 handed a PIE and gives back a proof.
 
+A second library, [`executor/`](docs/executor.md), makes that PIE: it runs a signed transaction
+through the virtual OS in the same process, so a host can go from transaction to proof on the
+phone. Unreleased; it does not fetch the state itself yet.
+
 ## Who it is for
 
 Any Starknet wallet that makes SNIP-36 proofs and wants to make them on the user's phone instead of
@@ -32,7 +36,7 @@ anyone ships it is listed under [Roadmap](#roadmap).
 
 ## Results
 
-Public STRK20 transfer fixture unless the row says login, same recursive circuit as the login proof, proving revision
+Public STRK20 transfer fixture unless the row says login or transaction, same recursive circuit as the login proof, proving revision
 `9ec459a7` (SHARP 8.0.2 RC1, the circuit Sepolia and mainnet accept since 2026-12-22/23) plus the
 low-memory V2 patch; the rows marked packed traces also have the browser prover's v2.2.0 memory
 work, which the library builds on since 2026-12-25. Every finished proof hashes to the stock value and verifies on the device.
@@ -50,6 +54,9 @@ Details and every result file: [`results/README.md`](results/README.md).
 | **Kamui's login (`prove_jwt`)**, iPhone 12 | same app, no entitlement, packed traces | 60 and 67 s all cores | 1.34 GB | 2.18 GB available at start, default limit | no |
 | Kamui's login, iPad Air 5 | same app, packed traces | 26 and 28 s all cores | 1.70 to 1.79 GB | | no |
 | Kamui's login, Galaxy S24 Ultra | same app, packed traces, on battery | 47 to 51 s, 61 s on the first run | 2.11 to 2.20 GB | | no |
+| **From a transaction**, iPhone 12 | same app plus the executor library, recorded Sepolia transaction | 43.8 and 52.4 s, execution included | 1.34 and 1.34 GB | 2.45 GB available at start, with the entitlement | no |
+| From a transaction, iPad Air 5 | same | 23.7 and 27.6 s | 1.62 and 1.61 GB | | no |
+| From a transaction, Galaxy S24 Ultra | same | 38.1 and 38.3 s | 2.17 and 2.20 GB | | no |
 | Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |
 
 What the numbers say:
@@ -107,6 +114,8 @@ scripts/smoke-kotlin.sh /path/to/strk20-transfer.pie.zip <stock sha256 from pins
 scripts/smoke-swift.sh  /path/to/strk20-transfer.pie.zip <stock sha256 from pins.json>
 ```
 
+The executor has its own steps and needs Python 3.10 to build: [`docs/executor.md`](docs/executor.md).
+
 Measuring on a phone: [`android/README.md`](android/README.md) and
 [`ios/README.md`](ios/README.md) build the two measurement apps; `scripts/run-android-app.sh` and
 `scripts/run-ios-app.sh` install them, start a proof with the thread count and pool as arguments,
@@ -136,10 +145,12 @@ never call it from the main thread.
 |---|---|
 | `crates/snip36-prover-core` | the library; `examples/prove_fixture.rs` |
 | `crates/snip36-prover-ffi` | the UniFFI surface (cdylib for Android, staticlib for iOS) and the `uniffi-bindgen` binary |
+| `executor/` | the executor library, a workspace of its own; `pins.json` with the expected PIE hashes; `examples/execute_capture.rs` |
 | `scripts/` | source preparation, Android and iOS library builds, JVM and Swift smoke tests, app runners, the `adb shell` spike |
 | `android/ProverSpike`, `ios/ProverSpike` | the measurement apps (Compose with a foreground service; SwiftUI with per-second `progress.json`) |
 | `spike/spike_phone.rs` | the measurement binary: counting allocator, RSS sampling, large-stack proving thread |
 | `patches/proving/` | the two patches and the measurements that justify them |
+| `patches/sequencer/` | three patches that build the browser's executor natively |
 | `tests/` | Kotlin and Swift smoke tests, the Android C load check |
 | `tools/memhog` | a touched-memory hog for pressure runs |
 | `docs/` | the measurement protocol, the kamui#44 write-up, the `prove_jwt` PIE route |
@@ -152,8 +163,8 @@ never call it from the main thread.
 - CI: build for both targets on every push and gate on the stock proof hash, as
   `starknet-innovation/proving`'s release gate does.
 - Prebuilt artifacts per release (`.so`, XCFramework, bindings) once the API is frozen.
-- The virtual OS executor in process, so a host can go from transaction to PIE on the phone too
-  (the browser prover already carries a port: `snip-36-prover-wasm`, `browser_virtual_os`).
+- The executor: fetching the state a transaction reads with few round trips, as the browser
+  pipeline does; then a real login and a STRK20 transfer from transaction to proof on a phone.
 - Where the repository should live: here for now, `starknet-innovation` if the Foundation wants it.
 
 ## Contributing and security

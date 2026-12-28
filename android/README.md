@@ -18,7 +18,8 @@ unpacked under `~/dev/snip36-deps/jvm`, the SDK command line tools cask with
 `platforms/android-37.0` and `build-tools/37.0.0`.
 
 1. `scripts/build-android-lib.sh`: `out/android/jniLibs` and `out/android/kotlin`, which the app
-   reads directly (no copy).
+   reads directly (no copy). Then `scripts/build-android-executor.sh` for `out/android-executor`,
+   the executor library, after `scripts/prepare-executor.sh` ([`docs/executor.md`](../docs/executor.md)).
 2. `cd android/ProverSpike && printf 'sdk.dir=/opt/homebrew/share/android-commandlinetools\n' > local.properties`
 3. `SNIP36_FIXTURE=/path/to/strk20-transfer.pie.zip ./gradlew assembleRelease` (the fixture goes
    into the APK's assets at build time; it is never committed). The release build is signed with
@@ -29,7 +30,9 @@ unpacked under `~/dev/snip36-deps/jvm`, the SDK command line tools cask with
 `scripts/run-android-app.sh NAME [THREADS] [EXACT] [VARIANT] [FIXTURE]` installs the APK, launches the
 activity with `--ez autostart true` (the proof starts without tapping), samples the system while
 it runs, pulls `result.json` into `results/NAME/` and prints one line. Unlock the phone first; the
-activity keeps the screen on.
+activity keeps the screen on. `SNIP36_CAPTURE=balance` starts from a recorded transaction instead
+of a PIE: the executor library makes the PIE on the phone, `SNIP36_EXECUTIONS` times, and
+`SNIP36_PROVE=false` stops there. Hashes are compared with `executor/pins.json`.
 
 `result.json` fields: device, Android, library version, threads, exact pool, `totalMem`,
 `availMem` at start and end, lmk `threshold`, `memoryClass` / `largeMemoryClass` (Java heap, for
