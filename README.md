@@ -47,7 +47,7 @@ Details and every result file: [`results/README.md`](results/README.md).
 | iPad Air 5, packed traces | same app | 24.5 and 24.8 s all cores, 98 s at 1 thread | 1.62 to 1.74 GB; 1.50 GB at 1 thread | | no |
 | iPhone 12 (A14), 4 GB, iOS 26.2 | same app, 1 thread | killed at 41 s | 2.1 GB before the kill | 2.19 GB default, 2.46 GB with the entitlement | yes, Jetsam `per-process-limit` |
 | iPhone 12, packed traces | same app, no entitlement | 46 s all cores (45 to 61 s over five back to back), 108 to 121 s at 1 thread | 1.27 GB, 1.2 GB at 1 thread | 2.19 GB default | no |
-| **Kamui's login (`prove_jwt`)**, iPhone 12 | same app, no entitlement, packed traces | 60 and 67 s all cores | 1.34 GB | 2.18 GB default | no |
+| **Kamui's login (`prove_jwt`)**, iPhone 12 | same app, no entitlement, packed traces | 60 and 67 s all cores | 1.34 GB | 2.18 GB available at start, default limit | no |
 | Kamui's login, iPad Air 5 | same app, packed traces | 26 and 28 s all cores | 1.70 to 1.79 GB | | no |
 | Kamui's login, Galaxy S24 Ultra | same app, packed traces, on battery | 47 to 51 s, 61 s on the first run | 2.11 to 2.20 GB | | no |
 | Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |

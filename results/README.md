@@ -499,11 +499,19 @@ on the device.
 | Mac M3 Pro, build before packed traces | all (12) | 14.4 s, 4.48 GB | 14.6 s, 4.47 GB |
 
 - **The login fits a 4 GB iPhone** with about 0.8 GB to spare under the default limit. It has 3.4
-  times the steps of the transfer fixture, and on the phones the peak hardly moves (1.34 against 1.3 GB on
+  (mainnet) and 3.5 (next) times the steps of the transfer fixture, and on the phones the peak hardly moves (1.34 against 1.3 GB on
   the iPhone, 1.7 to 1.8 against 1.6 to 1.7 on the iPad, 2.1 to 2.2 against 2.16 on the Galaxy).
   This corrects the reading in the killed section above, which expected the login to need more.
-- Time over the fixture: 60 to 67 s against 46 to 49 s on the iPhone, 26 to 28 against 24.5 s on
-  the iPad, 47 to 51 against 41 to 44 s on the Galaxy leaving out its first run.
+- Time over the transfer fixture, all cores, single cold runs from the sections above:
+
+  | device | login | transfer |
+  |---|---|---|
+  | iPhone 12 | 60.1 and 67.1 s, iOS 27.3.1, `nominal` | 48.8 s on iOS 27.3.1 at `fair`; 45.9 s on iOS 26.2 at `nominal` |
+  | iPad Air 5, iPadOS 26.5, `nominal` | 26.4 and 27.6 s | 24.5 and 24.8 s |
+  | Galaxy S24 Ultra, on battery | 47.0 to 50.8 s, without its first run | 41.1 to 44.4 s |
+
+  On the iPhone no transfer run has both the iOS version and the thermal state of the login runs,
+  so its difference (23 to 46%) is not the PIE's alone.
 - The Galaxy's 60.6 s is the first run, right after the phone was unlocked and with 4.5 GB
   available; the repeats were made in the opposite order. One run per cell elsewhere.
 - A first one-thread try on the iPhone was discarded: the app was suspended partway (109 one-second

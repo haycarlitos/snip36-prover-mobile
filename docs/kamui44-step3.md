@@ -107,7 +107,7 @@ prover's proof of each. The native library makes the same bytes on every device:
 | iPad Air 5, 8 GB | 26.4 s, 1.79 GB | 27.6 s, 1.70 GB |
 | Galaxy S24 Ultra, 12 GB | 60.6 and 47.0 s, 2.1 to 2.2 GB | 50.8 and 49.1 s, 2.1 to 2.2 GB |
 
-The login has 3.4 times the steps of the transfer fixture and about the same peak on the phones, so the
+The login has 3.4 (mainnet class) and 3.5 (next class) times the steps of the transfer fixture and about the same peak on the phones, so the
 fixture's memory figures stand for it. That is the "done when" of step 3: Kamui's proof measured
 on real phones, accepted by the same verifier. Tables in `results/README.md`, last section.
 
