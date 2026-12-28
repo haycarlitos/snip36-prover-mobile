@@ -33,6 +33,7 @@ xcrun devicectl device copy from --device "$DEV" --domain-type appDataContainer 
   --source Documents --destination "$TMP/before" >/dev/null 2>&1 || true
 before=$(find "$TMP/before" -name 'result-*.json' 2>/dev/null | xargs -n1 basename 2>/dev/null | sort || true)
 
+[ -z "${SNIP36_PIE:-}" ] || [ -z "${SNIP36_CAPTURE:-}" ] || { echo "set SNIP36_PIE or SNIP36_CAPTURE, not both" >&2; exit 1; }
 if [ -n "${SNIP36_PIE:-}" ]; then
   [ -f "$SNIP36_PIE" ] || { echo "SNIP36_PIE=$SNIP36_PIE is not a file" >&2; exit 1; }
   mkdir -p "$TMP/stage"

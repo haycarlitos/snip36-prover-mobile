@@ -12,6 +12,8 @@
 //! The transaction may hold secrets (a STRK20 viewing key travels in its calldata), so no error
 //! carries the underlying message: revert reasons and parser errors can quote calldata.
 
+#![feature(panic_update_hook)]
+
 uniffi::setup_scaffolding!();
 
 use std::sync::Once;
@@ -143,12 +145,12 @@ fn classify(error: &(dyn std::error::Error + 'static), missing: Option<String>) 
 fn silence_own_panics() {
     static HOOK: Once = Once::new();
     HOOK.call_once(|| {
-        let previous = std::panic::take_hook();
-        std::panic::set_hook(Box::new(move |info| {
+        // One step, so a panic of the host in between cannot miss its own hook.
+        std::panic::update_hook(|previous, info| {
             if std::thread::current().name() != Some(THREAD_NAME) {
                 previous(info);
             }
-        }));
+        });
     });
 }
 

@@ -44,6 +44,7 @@ ensure_device() {
   echo "device not reachable" >&2
   return 1
 }
+[ -z "${SNIP36_PIE:-}" ] || [ -z "${SNIP36_CAPTURE:-}" ] || { echo "set SNIP36_PIE or SNIP36_CAPTURE, not both" >&2; exit 1; }
 ensure_device
 mkdir -p "$OUT/raw"
 # Updating the app while it is on screen makes the system relaunch it, without our arguments, right

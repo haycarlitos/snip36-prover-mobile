@@ -75,6 +75,9 @@ sign it.
 PYTHON310=/path/to/python3.10 scripts/prepare-executor.sh
 
 scripts/executor-cargo.sh test --locked --release      # the three captures and the error cases
+
+# The phone builds and the smoke also build the prover, for the joint bindings: its sources first
+scripts/prepare-sources.sh
 scripts/build-android-executor.sh                      # out/android-executor
 scripts/build-ios-executor.sh                          # out/ios-executor
 scripts/smoke-executor.sh swift                        # capture to verified proof on the Mac
