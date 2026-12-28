@@ -1,10 +1,28 @@
 # kamui#44 step 3: the native SNIP-36 prover on real phones
 
-Draft of the write-up for starknet-innovation/kamui#44 ("Spike: prove the login on a phone with
+Write-up for starknet-innovation/kamui#44 ("Spike: prove the login on a phone with
 the native Rust SNIP-36 prover"), step 3. Numbers from `../results/README.md`; everything below is
 reproducible with the scripts in this repository. Status 2026-12-24: Galaxy, iPad and
 iPhone 12 measured with the public STRK20 transfer fixture. Status 2026-12-28: the same three
 measured with Kamui's `prove_jwt` too (second update below); a 6 GB iPhone is still pending.
+
+## Conclusion (2026-12-28)
+
+- **Kamui's login proof fits on a 4 GB iPhone.** Native, all cores: 60 and 67 s at 1.34 GB on an
+  iPhone 12, 26 and 28 s on an iPad Air 5, 47 to 61 s on a Galaxy S24 Ultra, always the same bytes
+  as the browser prover's proof.
+- **Android with enough memory: the keychain in Chrome.** On the Galaxy the threaded browser module
+  takes 55 to 60 s for the transfer fixture against 41 to 44 s native, so native is a speed gain
+  there and not a requirement.
+- **iPhones: a Kamui app with the native prover is the option to consider.** Safari makes no proof
+  on the iPhone 12. A prover inside each game's app is not an option, because the game would hold
+  an owner key.
+- **Kamui is not starting that app now.** Before it could ship it needs the login transaction to
+  run on the phone too (this library starts from a PIE) and a security review.
+- Not measured: a 6 GB iPhone, and the login PIE in a phone's browser with the same setup.
+
+The readings on Android and on the app are the maintainer's, from kamui#44. The sections below are the
+record in the order it was made; where they disagree with this one, this one holds.
 
 ## Setup
 
@@ -19,8 +37,8 @@ measured with Kamui's `prove_jwt` too (second update below); a 6 GB iPhone is st
 - Check on every run: `sha256(proof)` equals the stock prover's for the same PIE, and the proof
   passes `privacy-circuit-verify` on the device.
 - Fixture: the STRK20 transfer PIE from `snip-36-prover-backend` (294,915 steps). The Kamui
-  `prove_jwt` PIE is of the same recursive circuit, so memory is the same class; its time will be
-  measured when a PIE export exists (ask below).
+  `prove_jwt` PIE is of the same recursive circuit, so memory is the same class; it was
+  measured on 2026-12-28 (second update below).
 
 ## Results
 
@@ -64,7 +82,7 @@ execution step before the proof from 31 executions and 71 RPC calls to 1 and 13.
    cores; neither is measured yet. The floor for Kamui on iOS is a 6 GB phone.
 3. **The proof is the same bytes** as the stock prover everywhere, so the backend and the
    verifier need no change; the header stays the host's decision (Kamui already relays two).
-4. **Recommendation** (tentative until a 6 or 8 GB iPhone and the real PIE are measured): a native
+4. **Recommendation** (tentative when written, 2026-12-24; replaced by the conclusion at the top): a native
    keychain app that embeds this library, with the pepper never leaving the host. A companion app
    would carry the same prover but add a hand-off; "none" is off the table because the numbers
    are not marginal. Since 2026-12-24 Kamui has an Expo package (kamui#203, #206, #207) that
