@@ -1,0 +1,80 @@
+{
+  "availableAtStart" : 8579217856,
+  "device" : "iPad iPad13,16",
+  "exactPool" : true,
+  "executions" : [
+    {
+      "footprintPeak" : 116246848,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 1165578,
+      "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "preexecuteMs" : 269,
+      "virtualOsMs" : 287,
+      "wallMs" : 561
+    },
+    {
+      "footprintPeak" : 134433088,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 1165578,
+      "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "preexecuteMs" : 251,
+      "virtualOsMs" : 236,
+      "wallMs" : 491
+    },
+    {
+      "footprintPeak" : 146033024,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 1165578,
+      "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "preexecuteMs" : 249,
+      "virtualOsMs" : 233,
+      "wallMs" : 485
+    }
+  ],
+  "fixture" : "balance",
+  "footprintPeak" : 146033024,
+  "headerHex" : "",
+  "launchArguments" : [
+    "-autostart",
+    "1",
+    "-threads",
+    "0",
+    "-exact",
+    "1",
+    "-fixture",
+    "balance",
+    "-consumePie",
+    "1",
+    "-executions",
+    "3",
+    "-prove",
+    "0"
+  ],
+  "library" : "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "physicalMemory" : 8015495168,
+  "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+  "pieSource" : "documents",
+  "pieSteps" : 0,
+  "precomputesMs" : 0,
+  "proofLen" : 0,
+  "proofSha256" : "",
+  "proveMs" : 0,
+  "samples" : [
+    {
+      "available" : 8456599168,
+      "footprint" : 133335424,
+      "t" : 1.0011589527130127,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 8448276160,
+      "footprint" : 141658432,
+      "t" : 1.5466059446334839,
+      "thermal" : "fair"
+    }
+  ],
+  "system" : "iPadOS 26.5",
+  "thermalAtEnd" : "fair",
+  "threads" : 0,
+  "verifyMs" : 0
+}

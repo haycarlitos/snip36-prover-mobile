@@ -7,6 +7,8 @@ plugins {
 // The fixture is the backend's public strk20-transfer.pie.zip (path in pins.json); copy it to
 // app/src/main/assets/ by hand or point SNIP36_FIXTURE at it. Neither is committed.
 val outDir: File = rootDir.resolve("../../out/android")
+// The executor library, from scripts/build-android-executor.sh.
+val executorDir: File = rootDir.resolve("../../out/android-executor")
 val fixtureSource: String? = System.getenv("SNIP36_FIXTURE")
 val fixtureDir = layout.buildDirectory.dir("generated/fixture")
 // The stock proof hash of the bundled fixture comes from pins.json, the single source of it.
@@ -45,6 +47,8 @@ android {
 
     sourceSets["main"].kotlin.directories += outDir.resolve("kotlin").path
     sourceSets["main"].jniLibs.directories += outDir.resolve("jniLibs").path
+    sourceSets["main"].kotlin.directories += executorDir.resolve("kotlin").path
+    sourceSets["main"].jniLibs.directories += executorDir.resolve("jniLibs").path
     sourceSets["main"].assets.directories += fixtureDir.get().asFile.path
 
     compileOptions {

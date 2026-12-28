@@ -11,6 +11,10 @@
 #   PIE that is not the stock transfer fixture, compare proof_sha256 in result.json with the
 #   sha256 of the proof made elsewhere from the same PIE; stock_hash is false by design.
 #
+#   SNIP36_CAPTURE=balance starts from a recorded transaction (executor/pins.json) instead of a PIE:
+#   the app executes it SNIP36_EXECUTIONS times (default 1) and, unless SNIP36_PROVE=false, proves
+#   the PIE it made. The hashes are compared with executor/pins.json.
+#
 # Needs: the APK from android/ProverSpike (./gradlew assembleRelease with SNIP36_FIXTURE set),
 # adb with the device connected (ANDROID_SERIAL if more than one). The device must be unlocked
 # with the screen on; the activity keeps it on while proving.
@@ -40,8 +44,12 @@ ensure_device() {
   echo "device not reachable" >&2
   return 1
 }
+[ -z "${SNIP36_PIE:-}" ] || [ -z "${SNIP36_CAPTURE:-}" ] || { echo "set SNIP36_PIE or SNIP36_CAPTURE, not both" >&2; exit 1; }
 ensure_device
 mkdir -p "$OUT/raw"
+# Updating the app while it is on screen makes the system relaunch it, without our arguments, right
+# after this script starts it: the run then waits for a proof nobody asked for.
+adb shell am force-stop "$PKG"
 installed=0
 for _ in 1 2 3; do adb install -r -g "$APK" 2>&1 | grep -q Success && { installed=1; break; }; ensure_device; done
 [ "$installed" = 1 ] || { echo "adb install failed three times; not measuring the copy already on the phone" >&2; exit 1; }
@@ -52,18 +60,27 @@ if [ -n "${SNIP36_PIE:-}" ]; then
   adb push "$SNIP36_PIE" "$DEVDIR/$FIXTURE" >/dev/null
   echo "pushed $(basename "$SNIP36_PIE") as $FIXTURE"
 fi
+EXECUTIONS=0
+if [ -n "${SNIP36_CAPTURE:-}" ]; then
+  EXECUTIONS="${SNIP36_EXECUTIONS:-1}"; FIXTURE="$SNIP36_CAPTURE.capture.json"
+  STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
+  python3 -I "$ROOT/scripts/split-capture.py" "$SNIP36_CAPTURE" "$STAGE" >/dev/null
+  adb shell "mkdir -p $DEVDIR" >/dev/null 2>&1 || true
+  adb push "$STAGE/$FIXTURE" "$DEVDIR/$FIXTURE" >/dev/null
+fi
 adb shell "dumpsys battery | grep -m1 ' level'; dumpsys battery | grep -m1 ' temperature'; dumpsys power | grep -m1 'mWakefulness='; getprop ro.product.model; getprop ro.build.version.release" > "$OUT/device.txt"
 # A locked phone (Doze) caps the CPU clocks and proves about 1.6x slower (results/README.md).
 grep -q 'mWakefulness=Awake' "$OUT/device.txt" || echo "warning: the screen is off or the phone is dozing ($(grep -o 'mWakefulness=[A-Za-z]*' "$OUT/device.txt")); unlock it for a comparable time" >&2
 adb shell am force-stop "$PKG"
-adb shell am start -W -n "$PKG/.MainActivity" --ez autostart true --ei threads "$THREADS" --ez exact "$EXACT" --es variant "$VARIANT" --es fixture "$FIXTURE" >/dev/null
+adb shell am start -W -n "$PKG/.MainActivity" --ez autostart true --ei threads "$THREADS" --ez exact "$EXACT" --es variant "$VARIANT" --es fixture "$FIXTURE" \
+  --ei executions "$EXECUTIONS" --ez prove "${SNIP36_PROVE:-true}" >/dev/null
 echo "proof started in app ($THREADS threads, exact $EXACT, $FIXTURE); waiting for result"
 
 # System-wide samples while it runs, like the shell spike: MemAvailable, the app's oom_score_adj,
 # the prime core's clock, thermal status, and whether lmkd killed anything.
 : > "$OUT/raw/system-samples.txt"
-# Removes a PIE pushed with SNIP36_PIE so it does not shadow the bundled fixture in later runs.
-cleanup_pie() { [ -n "${SNIP36_PIE:-}" ] && adb shell "rm -f $DEVDIR/$FIXTURE" >/dev/null 2>&1 || true; }
+# Removes a PIE or capture pushed by this script so it does not shadow the bundled fixture in later runs.
+cleanup_pie() { [ -n "${SNIP36_PIE:-}${SNIP36_CAPTURE:-}" ] && adb shell "rm -f $DEVDIR/$FIXTURE" >/dev/null 2>&1 || true; }
 for _ in $(seq 1 400); do
   # A Wi-Fi debugging drop must not read as the app dying: reconnect before concluding anything.
   adb get-state >/dev/null 2>&1 || ensure_device || true
@@ -89,6 +106,7 @@ ensure_device
 adb pull "$(adb shell "ls $DEVDIR/result-*.json" | tr -d '\r' | head -1)" "$OUT/result.json" >/dev/null
 cleanup_pie
 adb logcat -d -s lmkd:V 2>/dev/null | tail -20 > "$OUT/raw/lmkd.txt" || true
+python3 -I "$ROOT/scripts/check-executions.py" "$OUT/result.json" && { echo "saved $OUT"; exit 0; } || [ $? -eq 3 ] || exit 5
 python3 - "$OUT/result.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))

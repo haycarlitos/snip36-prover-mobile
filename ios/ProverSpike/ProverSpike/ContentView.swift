@@ -17,6 +17,7 @@ struct ContentView: View {
                     row("Footprint now", DeviceMemory.gb(runner.footprintNow))
                     row("Thermal", DeviceMemory.thermalState())
                     row("Library", version())
+                    row("Executor", executorVersion())
                 }
                 Section("Options") {
                     Stepper("Threads: \(threads == 0 ? "all" : String(threads))", value: $threads, in: 0...8)
@@ -66,7 +67,10 @@ struct ContentView: View {
         fixture = f
         runner.note("launch arguments: \(ProcessInfo.processInfo.arguments.dropFirst().joined(separator: " "))")
         // Script-driven runs start from a clean Documents and consume a pushed PIE (-consumePie 1).
-        runner.run(fixture: f, threads: t, exactPool: e, consumePie: d.bool(forKey: "consumePie"), clearResults: true)
+        // -executions N reads NAME.capture.json, runs the executor N times and, unless -prove 0,
+        // proves the PIE it made.
+        runner.run(fixture: f, threads: t, exactPool: e, consumePie: d.bool(forKey: "consumePie"), clearResults: true,
+                   executions: d.integer(forKey: "executions"), prove: d.object(forKey: "prove") == nil || d.bool(forKey: "prove"))
     }
 
     private func row(_ k: String, _ v: String) -> some View {

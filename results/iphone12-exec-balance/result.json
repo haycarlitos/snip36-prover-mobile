@@ -1,0 +1,80 @@
+{
+  "availableAtStart" : 2451667344,
+  "device" : "iPhone iPhone13,2",
+  "exactPool" : true,
+  "executions" : [
+    {
+      "footprintPeak" : 60720944,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 1165578,
+      "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "preexecuteMs" : 307,
+      "virtualOsMs" : 310,
+      "wallMs" : 622
+    },
+    {
+      "footprintPeak" : 60720944,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 1165578,
+      "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "preexecuteMs" : 277,
+      "virtualOsMs" : 249,
+      "wallMs" : 530
+    },
+    {
+      "footprintPeak" : 60720944,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 1165578,
+      "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "preexecuteMs" : 267,
+      "virtualOsMs" : 249,
+      "wallMs" : 520
+    }
+  ],
+  "fixture" : "balance",
+  "footprintPeak" : 60720944,
+  "headerHex" : "",
+  "launchArguments" : [
+    "-autostart",
+    "1",
+    "-threads",
+    "0",
+    "-exact",
+    "1",
+    "-fixture",
+    "balance",
+    "-consumePie",
+    "1",
+    "-executions",
+    "3",
+    "-prove",
+    "0"
+  ],
+  "library" : "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "physicalMemory" : 3862691840,
+  "pieSha256" : "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+  "pieSource" : "documents",
+  "pieSteps" : 0,
+  "precomputesMs" : 0,
+  "proofLen" : 0,
+  "proofSha256" : "",
+  "proveMs" : 0,
+  "samples" : [
+    {
+      "available" : 2418718928,
+      "footprint" : 43337520,
+      "t" : 1.0013859272003174,
+      "thermal" : "fair"
+    },
+    {
+      "available" : 2442443008,
+      "footprint" : 19613440,
+      "t" : 1.6857908964157104,
+      "thermal" : "fair"
+    }
+  ],
+  "system" : "iOS 27.3.1",
+  "thermalAtEnd" : "fair",
+  "threads" : 0,
+  "verifyMs" : 0
+}

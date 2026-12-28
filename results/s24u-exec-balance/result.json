@@ -1,0 +1,87 @@
+{
+  "variant": "app",
+  "fixture": "balance.capture.json",
+  "pie_source": "files",
+  "pie_sha256": "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+  "device": "samsung SM-S928B (e3q)",
+  "android": "17 (SDK 37)",
+  "library": "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "threads": 0,
+  "exact_pool": true,
+  "total_mem": 11622989824,
+  "avail_at_start": 3913482240,
+  "avail_at_end": 4038508544,
+  "lmk_threshold": 591396864,
+  "memory_class_mb": 256,
+  "large_memory_class_mb": 512,
+  "lib_available_memory_at_end": 4038508544,
+  "pie_steps": 0,
+  "precomputes_ms": 0,
+  "prove_ms": 0,
+  "verify_ms": 0,
+  "proof_len": 0,
+  "proof_sha256": "",
+  "header": "",
+  "stock_hash": false,
+  "vm_hwm": 347852800,
+  "thermal_at_end": 0,
+  "wall_ms": 2208,
+  "executions": [
+    {
+      "library": "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieSha256": "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "pieBytes": 1165578,
+      "preexecuteMs": 412,
+      "virtualOsMs": 382,
+      "wallMs": 805,
+      "footprintPeak": 325644288
+    },
+    {
+      "library": "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieSha256": "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "pieBytes": 1165578,
+      "preexecuteMs": 383,
+      "virtualOsMs": 284,
+      "wallMs": 672,
+      "footprintPeak": 347852800
+    },
+    {
+      "library": "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieSha256": "0662bae8039ea9964db44ff3efe37e7d722f71e733fffa98d01c4d27ed45474e",
+      "pieBytes": 1165578,
+      "preexecuteMs": 406,
+      "virtualOsMs": 279,
+      "wallMs": 691,
+      "footprintPeak": 347852800
+    }
+  ],
+  "samples": [
+    {
+      "t": 0.020188854,
+      "rss": 144236544,
+      "hwm": 144236544,
+      "avail": 3899817984,
+      "low": false,
+      "thermal": 0,
+      "oom_adj": 0
+    },
+    {
+      "t": 1.021611042,
+      "rss": 336924672,
+      "hwm": 337117184,
+      "avail": 3918180352,
+      "low": false,
+      "thermal": 0,
+      "oom_adj": 0
+    },
+    {
+      "t": 2.023668854,
+      "rss": 303452160,
+      "hwm": 347852800,
+      "avail": 4042924032,
+      "low": false,
+      "thermal": 0,
+      "oom_adj": 0
+    }
+  ]
+}

@@ -518,3 +518,44 @@ on the device.
   samples in 280 s, then none), so it says nothing about the prover.
 - The iPhone was at thermal state `serious` after each of the two one-thread runs and `nominal`
   after the all-core ones.
+
+## From a transaction to a proof on the phone (2026-12-28)
+
+The executor library (`docs/executor.md`) inside the same measurement apps. The inputs are the
+three transactions `snip-36-prover-wasm` recorded on Sepolia, with their state. No network is used on the
+device. Every PIE is byte for byte the browser executor's and every proof the browser prover's
+(`96a2e7bd...` for `balance`), verified on the device. Prover v0.2.0 (packed traces), all cores.
+
+The executor alone, three runs in one process:
+
+| device | balance, ms | heads, ms | tails, ms | peak, executor only |
+|---|---|---|---|---|
+| iPhone 12, iOS 27.3.1 | 622, 530, 520 | 343, 260, 265 | 336, 260, 267 | 62 MB |
+| iPad Air 5, iPadOS 26.5 | 561, 491, 485 | 377, 256, 250 | 311, 239, 252 | 146 MB |
+| Galaxy S24 Ultra, Android 17 | 805, 672, 691 | 551, 336, 328 | 448, 312, 310 | 348 MB |
+
+Then `balance` from transaction to proof, two runs, each followed by the same PIE proved without
+the executor. The time is execution plus proof:
+
+| device | transaction to proof, s | peak GB | same PIE without the executor, s | peak GB |
+|---|---|---|---|---|
+| iPhone 12, iOS 27.3.1 | 43.8 and 52.4 | 1.34 and 1.34 | 48.9 and 53.8 | 1.31 and 1.38 |
+| iPad Air 5, iPadOS 26.5 | 23.7 and 27.6 | 1.62 and 1.61 | 24.2 and 31.2 | 1.69 and 1.68 |
+| Galaxy S24 Ultra, Android 17 | 38.1 and 38.3 | 2.17 and 2.20 | 35.6 and 38.2 | 2.13 and 2.15 |
+
+One more run each with `heads`, after the fixes of the code review (`*-tx-to-proof-heads`), proof
+`bdf43dcf...` as in the browser: 47.9 s and 1.37 GB on the iPhone, 25.5 s and 1.67 GB on the iPad,
+46.3 s and 2.11 GB on the Galaxy, which was dozing. The runs above used the build before them; the
+fixes touch error handling only.
+
+Readings:
+
+- Making the PIE takes well under a second on every device, 1 to 3% of the total.
+- The executor does not move the peak: it finishes and frees its memory before the proof starts.
+- The iPhone 12 ran with the `increased-memory-limit` entitlement (2.45 GB at start). The peak is
+  also below the 2.18 GB it had available without it in the login runs.
+- The proof times spread more between runs than the executor costs; the second iPad and iPhone runs
+  started warmer (`thermalAtEnd` is `fair` in them).
+- These are small transactions, 126,000 to 165,000 steps. Kamui's login and STRK20 transfers have
+  not been executed on a phone, only proved.
+- The library adds 21 MB to an iOS app and 22 MB to an Android one, 9 MB compressed on both.

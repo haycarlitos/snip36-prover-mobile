@@ -11,6 +11,9 @@
 #   first, so any PIE (a prove_jwt one, say) is measured without rebuilding the app. For a PIE
 #   that is not the stock transfer fixture, compare proofSha256 in result.json with the sha256 of
 #   the proof made elsewhere from the same PIE; stock_hash is NO by design.
+#   SNIP36_CAPTURE=balance starts from a recorded transaction (executor/pins.json) instead of a PIE:
+#   the app executes it SNIP36_EXECUTIONS times (default 1) and, unless SNIP36_PROVE=0, proves the
+#   PIE it made. The hashes are compared with executor/pins.json.
 # device.txt drops the identifiers that name this particular device (serial, UDID, ECID, name): results are committed.
 # Needs: the app installed on the device (xcodebuild + devicectl install, see ios/README.md) and
 # SNIP36_IOS_DEVICE set to the device UDID (default: the first device devicectl lists).
@@ -30,6 +33,7 @@ xcrun devicectl device copy from --device "$DEV" --domain-type appDataContainer 
   --source Documents --destination "$TMP/before" >/dev/null 2>&1 || true
 before=$(find "$TMP/before" -name 'result-*.json' 2>/dev/null | xargs -n1 basename 2>/dev/null | sort || true)
 
+[ -z "${SNIP36_PIE:-}" ] || [ -z "${SNIP36_CAPTURE:-}" ] || { echo "set SNIP36_PIE or SNIP36_CAPTURE, not both" >&2; exit 1; }
 if [ -n "${SNIP36_PIE:-}" ]; then
   [ -f "$SNIP36_PIE" ] || { echo "SNIP36_PIE=$SNIP36_PIE is not a file" >&2; exit 1; }
   mkdir -p "$TMP/stage"
@@ -41,9 +45,18 @@ if [ -n "${SNIP36_PIE:-}" ]; then
   echo "copied $(basename "$SNIP36_PIE") to Documents/$FIXTURE.pie.zip"
 fi
 
+EXECUTIONS=0
+if [ -n "${SNIP36_CAPTURE:-}" ]; then
+  EXECUTIONS="${SNIP36_EXECUTIONS:-1}"; FIXTURE="$SNIP36_CAPTURE"
+  python3 -I "$ROOT/scripts/split-capture.py" "$SNIP36_CAPTURE" "$TMP/stage" >/dev/null
+  xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier "$BUNDLE" \
+    --source "$TMP/stage/$FIXTURE.capture.json" --destination "Documents/$FIXTURE.capture.json" >/dev/null
+fi
+
 rm -f "$TMP/after/progress.json"
 xcrun devicectl device process launch --device "$DEV" --terminate-existing "$BUNDLE" -- \
-  -autostart 1 -threads "$THREADS" -exact "$EXACT" -fixture "$FIXTURE" -consumePie "$([ -n "${SNIP36_PIE:-}" ] && echo 1 || echo 0)" >/dev/null
+  -autostart 1 -threads "$THREADS" -exact "$EXACT" -fixture "$FIXTURE" -consumePie "$([ -n "${SNIP36_PIE:-}${SNIP36_CAPTURE:-}" ] && echo 1 || echo 0)" \
+  -executions "$EXECUTIONS" -prove "${SNIP36_PROVE:-1}" >/dev/null
 start=$(date +%s); misses=0
 # One thread on a slow phone can take several minutes: SNIP36_TIMEOUT_S bounds the wait (default 600).
 for _ in $(seq 1 $(( ${SNIP36_TIMEOUT_S:-600} / 5 ))); do
@@ -83,6 +96,7 @@ PY
 done
 [ -f "$OUT/result.json" ] || { echo "$NAME: timed out waiting for the result" >&2; exit 3; }
 xcrun devicectl device info details --device "$DEV" 2>/dev/null | grep -vE "^\s*• (Identifier|ECID|Serial Number|UDID|Device Name|Tunnel IP Address|Screen Viewing URL|Secure Element ID):" > "$OUT/device.txt" || true
+python3 -I "$ROOT/scripts/check-executions.py" "$OUT/result.json" && exit 0 || [ $? -eq 3 ] || exit 5
 python3 -I - "$OUT/result.json" "$NAME" "$ROOT/pins.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))

@@ -1,0 +1,74 @@
+{
+  "availableAtStart" : 2452421008,
+  "device" : "iPhone iPhone13,2",
+  "exactPool" : true,
+  "executions" : [
+    {
+      "footprintPeak" : 62211864,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 812980,
+      "pieSha256" : "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b",
+      "preexecuteMs" : 99,
+      "virtualOsMs" : 234,
+      "wallMs" : 336
+    },
+    {
+      "footprintPeak" : 62211864,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 812980,
+      "pieSha256" : "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b",
+      "preexecuteMs" : 81,
+      "virtualOsMs" : 177,
+      "wallMs" : 260
+    },
+    {
+      "footprintPeak" : 62211864,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 812980,
+      "pieSha256" : "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b",
+      "preexecuteMs" : 89,
+      "virtualOsMs" : 176,
+      "wallMs" : 267
+    }
+  ],
+  "fixture" : "tails",
+  "footprintPeak" : 62211864,
+  "headerHex" : "",
+  "launchArguments" : [
+    "-autostart",
+    "1",
+    "-threads",
+    "0",
+    "-exact",
+    "1",
+    "-fixture",
+    "tails",
+    "-consumePie",
+    "1",
+    "-executions",
+    "3",
+    "-prove",
+    "0"
+  ],
+  "library" : "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "physicalMemory" : 3862691840,
+  "pieSha256" : "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b",
+  "pieSource" : "documents",
+  "pieSteps" : 0,
+  "precomputesMs" : 0,
+  "proofLen" : 0,
+  "proofSha256" : "",
+  "proveMs" : 0,
+  "samples" : [
+    {
+      "available" : 2438986008,
+      "footprint" : 23070440,
+      "t" : 0.8714449405670166,
+      "thermal" : "fair"
+    }
+  ],
+  "system" : "iOS 27.3.1",
+  "thermalAtEnd" : "fair",
+  "threads" : 0,
+  "verifyMs" : 0
+}

@@ -1,0 +1,29 @@
+diff --git a/crates/browser_virtual_os/src/public_execution.rs b/crates/browser_virtual_os/src/public_execution.rs
+index 05c5e6b..9eba010 100644
+--- a/crates/browser_virtual_os/src/public_execution.rs
++++ b/crates/browser_virtual_os/src/public_execution.rs
+@@ -78,6 +78,16 @@ impl From<VirtualOsBlockInput> for OsHints {
+     }
+ }
+ 
++thread_local! {
++    static MISSING_READ: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
++}
++
++/// The last read this thread's `PublicReader` could not answer, as JSON. Error text also names it,
++/// but that text includes panic messages chosen by the contracts that ran.
++pub fn take_missing_read() -> Option<String> {
++    MISSING_READ.with(|read| read.borrow_mut().take())
++}
++
+ pub(crate) struct PublicReader {
+     pub(crate) state: StateMaps,
+     pub(crate) classes: HashMap<ClassHash, RunnableCompiledClass>,
+@@ -85,6 +95,7 @@ pub(crate) struct PublicReader {
+ }
+ impl PublicReader {
+     fn absent<T>(&self,request:serde_json::Value)->StateResult<T>{
++        MISSING_READ.with(|read| *read.borrow_mut() = Some(request.to_string()));
+         Err(StateError::StateReadError(format!("BROWSER_STATE_MISS:{request}")))
+     }
+ }

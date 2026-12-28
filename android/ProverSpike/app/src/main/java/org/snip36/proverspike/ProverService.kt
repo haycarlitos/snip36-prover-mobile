@@ -11,6 +11,8 @@ import android.os.IBinder
 import android.os.PowerManager
 import org.json.JSONArray
 import org.json.JSONObject
+import org.snip36.executor.execute
+import org.snip36.executor.executorVersion
 import org.snip36.prover.ProveOptions
 import org.snip36.prover.availableMemoryBytes
 import org.snip36.prover.header
@@ -35,6 +37,10 @@ class ProverService : Service() {
         const val EXTRA_EXACT = "exact"
         const val EXTRA_FIXTURE = "fixture"
         const val EXTRA_VARIANT = "variant"
+        /** Above 0, the fixture is a NAME.capture.json (scripts/split-capture.py) to execute that many times. */
+        const val EXTRA_EXECUTIONS = "executions"
+        /** False: stop after executing. */
+        const val EXTRA_PROVE = "prove"
         const val CHANNEL = "prover"
         /** Stock V2 proof of strk20-transfer.pie.zip, read from pins.json by Gradle. */
         const val EXPECTED_TRANSFER_SHA256 = BuildConfig.EXPECTED_TRANSFER_SHA256
@@ -49,10 +55,12 @@ class ProverService : Service() {
         val exact = intent?.getBooleanExtra(EXTRA_EXACT, true) ?: true
         val fixture = intent?.getStringExtra(EXTRA_FIXTURE) ?: "strk20-transfer.pie.zip"
         val variant = intent?.getStringExtra(EXTRA_VARIANT) ?: "app"
+        val executions = intent?.getIntExtra(EXTRA_EXECUTIONS, 0) ?: 0
+        val prove = intent?.getBooleanExtra(EXTRA_PROVE, true) ?: true
         startAsForeground()
         if (!working) {
             working = true
-            thread(name = "prover-driver") { run(threads, exact, fixture, variant) }
+            thread(name = "prover-driver") { run(threads, exact, fixture, variant, executions, prove) }
         }
         return START_NOT_STICKY
     }
@@ -73,7 +81,29 @@ class ProverService : Service() {
         }
     }
 
-    private fun run(threads: Int, exact: Boolean, fixture: String, variant: String) {
+    private fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
+    /** Runs the executor library on a capture `times` times, records each run, returns the last PIE. */
+    private fun executeCapture(capture: ByteArray, times: Int, stats: JSONArray): ByteArray {
+        val c = JSONObject(String(capture))
+        fun part(name: String) = c.getString(name).toByteArray()
+        var pie = ByteArray(0)
+        repeat(times) {
+            val t = System.nanoTime()
+            val e = execute(part("proofInput"), part("classInput"), part("request"))
+            val wallMs = (System.nanoTime() - t) / 1_000_000
+            pie = e.pieZip
+            stats.put(JSONObject().apply {
+                put("library", executorVersion()); put("pieSha256", sha256(pie)); put("pieBytes", pie.size)
+                put("preexecuteMs", e.preexecuteMs.toLong()); put("virtualOsMs", e.virtualOsMs.toLong())
+                put("wallMs", wallMs); put("footprintPeak", ProcMemory.rss().second)
+            })
+            ProverState.log("executed in $wallMs ms, PIE sha256 ${sha256(pie).take(16)}")
+        }
+        return pie
+    }
+
+    private fun run(threads: Int, exact: Boolean, fixture: String, variant: String, executions: Int, prove: Boolean) {
         val pm = getSystemService(PowerManager::class.java)
         val wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "snip36:prove").also { it.acquire(10 * 60 * 1000L) }
         val samples = JSONArray()
@@ -111,26 +141,30 @@ class ProverService : Service() {
         var proofLen = 0
         var pieSource = ""
         var pieSha = ""
+        val executed = JSONArray()
         try {
             // A PIE pushed into this app's external files dir (scripts/run-android-app.sh with
             // SNIP36_PIE, or adb push) wins over a bundled asset of the same name: any PIE, no rebuild.
             val pushed = File(getExternalFilesDir(null) ?: filesDir, fixture)
             pieSource = if (pushed.exists()) "files" else "assets"
-            val pie = if (pushed.exists()) pushed.readBytes() else assets.open(fixture).use { it.readBytes() }
-            pieSha = MessageDigest.getInstance("SHA-256").digest(pie).joinToString("") { "%02x".format(it) }
-            ProverState.log("PIE $fixture from $pieSource, ${pie.size} bytes")
-            val tp = System.nanoTime()
-            prepare()
-            precomputesMs = (System.nanoTime() - tp) / 1_000_000
-            val r = provePie(pie, ProveOptions(threads = threads.toUInt(), exactPool = exact, stackMib = 64u))
-            proveMs = r.proveMs.toLong()
-            steps = r.pieSteps.toLong()
-            proofLen = r.proof.size
-            sha = MessageDigest.getInstance("SHA-256").digest(r.proof).joinToString("") { "%02x".format(it) }
-            hdr = header(r.proof).joinToString("") { "%02x".format(it) }
-            val tv = System.nanoTime()
-            verify(r.proof, r.outputPreimage)
-            verifyMs = (System.nanoTime() - tv) / 1_000_000
+            val input = if (pushed.exists()) pushed.readBytes() else assets.open(fixture).use { it.readBytes() }
+            ProverState.log("input $fixture from $pieSource, ${input.size} bytes")
+            val pie = if (executions > 0) executeCapture(input, executions, executed) else input
+            pieSha = sha256(pie)
+            if (prove) {
+                val tp = System.nanoTime()
+                prepare()
+                precomputesMs = (System.nanoTime() - tp) / 1_000_000
+                val r = provePie(pie, ProveOptions(threads = threads.toUInt(), exactPool = exact, stackMib = 64u))
+                proveMs = r.proveMs.toLong()
+                steps = r.pieSteps.toLong()
+                proofLen = r.proof.size
+                sha = sha256(r.proof)
+                hdr = header(r.proof).joinToString("") { "%02x".format(it) }
+                val tv = System.nanoTime()
+                verify(r.proof, r.outputPreimage)
+                verifyMs = (System.nanoTime() - tv) / 1_000_000
+            }
         } catch (e: Throwable) {
             error = e.toString()
         }
@@ -155,13 +189,16 @@ class ProverService : Service() {
             put("vm_hwm", hwm); put("thermal_at_end", ProcMemory.thermal(this@ProverService))
             put("wall_ms", (System.nanoTime() - t0) / 1_000_000)
             if (error != null) put("error", error)
+            if (executions > 0) put("executions", executed)
             put("samples", samples)
         }
         val dir = getExternalFilesDir(null) ?: filesDir
         val file = File(dir, "result-${System.currentTimeMillis() / 1000}.json")
         file.writeText(result.toString(2))
 
-        val status = if (error == null) {
+        val status = if (error == null && !prove) {
+            "executed $executions times, VmHWM ${ProcMemory.gb(hwm)}"
+        } else if (error == null) {
             "proved in $proveMs ms, verified in $verifyMs ms, VmHWM ${ProcMemory.gb(hwm)}, " +
                 (if (sha == EXPECTED_TRANSFER_SHA256) "stock hash" else "hash $sha")
         } else "failed: $error"

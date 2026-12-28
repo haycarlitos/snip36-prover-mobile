@@ -102,7 +102,7 @@ jobs:
       - name: Every LOAD segment must be 16 KB aligned and the UniFFI symbols present
         run: |
           grep -q 'LOAD align 0x4000' android-build.log
-          ! grep -E 'LOAD align 0x(1000|2000)\b' android-build.log
+          if grep -E 'LOAD align 0x(1000|2000)\b' android-build.log; then exit 1; fi
           grep -E 'uniffi symbols: [1-9]' android-build.log
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
@@ -134,6 +134,131 @@ jobs:
         with:
           name: ios-${{ github.sha }}
           path: out/ios
+          retention-days: 14
+
+  executor:
+    name: Executor, recorded transactions to proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        id: python310
+        with:
+          python-version: "3.10"
+          update-environment: false
+      - run: sudo apt-get update && sudo apt-get install -y libgmp-dev
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: executor-${{ runner.os }}-py${{ steps.python310.outputs.python-version }}-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'scripts/prepare-sources.sh', 'executor/pins.json', 'patches/sequencer/*.patch', 'scripts/prepare-executor.sh', 'scripts/executor-stamp.sh') }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            .
+            executor
+          key: executor-host-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'executor/pins.json', 'patches/sequencer/*.patch') }}
+          cache-directories: executor/target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Prepare the prover and executor sources at their pins
+        env:
+          PYTHON310: ${{ steps.python310.outputs.python-path }}
+        run: |
+          scripts/prepare-sources.sh
+          scripts/prepare-executor.sh
+      - name: Format
+        run: scripts/executor-cargo.sh fmt -p snip36-executor -- --check
+      - name: Clippy
+        run: scripts/executor-cargo.sh clippy --locked --release --no-deps --all-targets -- -D warnings
+      - name: Recorded transactions give the browser's PIEs, damaged inputs give typed errors
+        run: scripts/executor-cargo.sh test --locked --release
+      - name: Transaction to proof, compared with the browser's proof
+        run: |
+          capture=$(python3 -c "import json; c=json.load(open('executor/pins.json'))['captures']; print(c['path'] + '/' + c['balance']['file'])")
+          expected=$(python3 -c "import json; print(json.load(open('executor/pins.json'))['captures']['balance']['proof_sha256'])")
+          scripts/executor-cargo.sh run --locked --release --example execute_capture -- "$PWD/$capture" "$RUNNER_TEMP/balance.pie.zip"
+          cargo run --locked --profile phone -p snip36-prover-core --example prove_fixture -- "$RUNNER_TEMP/balance.pie.zip" | tee prove.log
+          grep -q "$expected" prove.log || { echo "proof hash differs from the browser's ($expected)"; exit 1; }
+
+  executor-android:
+    name: Executor for Android (arm64-v8a, 16 KB pages)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        id: python310
+        with:
+          python-version: "3.10"
+          update-environment: false
+      - run: sudo apt-get update && sudo apt-get install -y libgmp-dev
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: executor-${{ runner.os }}-py${{ steps.python310.outputs.python-version }}-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'scripts/prepare-sources.sh', 'executor/pins.json', 'patches/sequencer/*.patch', 'scripts/prepare-executor.sh', 'scripts/executor-stamp.sh') }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            .
+            executor
+          key: executor-android-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'executor/pins.json', 'patches/sequencer/*.patch') }}
+          cache-directories: target-android-executor
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Prepare the prover and executor sources at their pins
+        env:
+          PYTHON310: ${{ steps.python310.outputs.python-path }}
+        run: |
+          scripts/prepare-sources.sh
+          scripts/prepare-executor.sh
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - run: scripts/build-android-executor.sh | tee android-build.log
+      - name: Every LOAD segment must be 16 KB aligned and the UniFFI symbols present
+        run: |
+          grep -q 'LOAD align 0x4000' android-build.log
+          if grep -E 'LOAD align 0x(1000|2000)\b' android-build.log; then exit 1; fi
+          grep -E 'uniffi symbols: [1-9]' android-build.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: executor-android-${{ github.sha }}
+          path: out/android-executor
+          retention-days: 14
+
+  executor-ios:
+    name: Executor for iOS (dynamic XCFramework)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        id: python310
+        with:
+          python-version: "3.10"
+          update-environment: false
+      - run: brew list gmp >/dev/null 2>&1 || brew install gmp
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: build
+          key: executor-${{ runner.os }}-py${{ steps.python310.outputs.python-version }}-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'scripts/prepare-sources.sh', 'executor/pins.json', 'patches/sequencer/*.patch', 'scripts/prepare-executor.sh', 'scripts/executor-stamp.sh') }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            .
+            executor
+          key: executor-ios-${{ hashFiles('pins.json', 'patches/proving/*.patch', 'executor/pins.json', 'patches/sequencer/*.patch') }}
+          cache-directories: target-ios-executor
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Prepare the prover and executor sources at their pins
+        env:
+          PYTHON310: ${{ steps.python310.outputs.python-path }}
+        run: |
+          scripts/prepare-sources.sh
+          scripts/prepare-executor.sh
+      - run: scripts/build-ios-executor.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: executor-ios-${{ github.sha }}
+          path: out/ios-executor
           retention-days: 14
 
   release:

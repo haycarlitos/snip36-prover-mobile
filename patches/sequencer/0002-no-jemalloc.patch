@@ -1,0 +1,34 @@
+diff --git a/crates/apollo_infra_utils/Cargo.toml b/crates/apollo_infra_utils/Cargo.toml
+index c82129c..68c8d82 100644
+--- a/crates/apollo_infra_utils/Cargo.toml
++++ b/crates/apollo_infra_utils/Cargo.toml
+@@ -44,5 +44,4 @@ toml.workspace = true
+ tracing-subscriber = { workspace = true, features = ["env-filter"] }
+ 
+ [target.'cfg(not(target_family = "wasm"))'.dependencies]
+-tikv-jemallocator.workspace = true
+ tokio = { workspace = true, features = ["process"] }
+diff --git a/crates/apollo_infra_utils/src/global_allocator.rs b/crates/apollo_infra_utils/src/global_allocator.rs
+index 3627cb7..845143c 100644
+--- a/crates/apollo_infra_utils/src/global_allocator.rs
++++ b/crates/apollo_infra_utils/src/global_allocator.rs
+@@ -2,7 +2,7 @@
+ #[macro_export]
+ macro_rules! set_global_allocator {
+     () => {
+-        #[cfg(not(target_family = "wasm"))]
++        #[cfg(any())]
+         #[global_allocator]
+         static ALLOC: $crate::tikv_jemallocator::Jemalloc = $crate::tikv_jemallocator::Jemalloc;
+     };
+diff --git a/crates/apollo_infra_utils/src/lib.rs b/crates/apollo_infra_utils/src/lib.rs
+index 67f8fac..05a7eb8 100644
+--- a/crates/apollo_infra_utils/src/lib.rs
++++ b/crates/apollo_infra_utils/src/lib.rs
+@@ -20,5 +20,5 @@ pub mod url;
+ pub extern crate apollo_proc_macros as _apollo_proc_macros;
+ 
+ // Re-export tikv-jemallocator for the [set_global_allocator] macro in downstream crates.
+-#[cfg(not(target_family = "wasm"))]
++#[cfg(any())]
+ pub use tikv_jemallocator;

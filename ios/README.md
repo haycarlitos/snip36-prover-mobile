@@ -30,6 +30,10 @@ the entitlement (it is in the Xcode-managed profile) and it raised the limit fro
    archive (the objects carry an `__LLVM,__bitcode` section from a newer LLVM than Xcode's, so it
    prints "Not an int attribute"); use `xcrun objdump -t` to check the `uniffi_snip36_prover_*`
    symbols, or just link: `ld` ignores the bitcode section.
+   Then `scripts/build-ios-executor.sh`, which the app also links: it produces
+   `out/ios-executor/snip36_executorFFI.xcframework` (dynamic; the project embeds and signs it) and
+   `out/ios-executor/Swift/Snip36Executor.swift`. It needs `scripts/prepare-executor.sh` first
+   ([`docs/executor.md`](../docs/executor.md)).
 2. Copy `strk20-transfer.pie.zip` (from `snip-36-prover-backend`, path in `pins.json`) into
    `ios/ProverSpike/Fixtures/`. It is gitignored.
 3. `brew install xcodegen`, then in `ios/ProverSpike/`: `xcodegen generate`. The bindings are
@@ -60,6 +64,9 @@ the entitlement (it is in the Xcode-managed profile) and it raised the limit fro
    proof, pulls `Documents/result-*.json` with devicectl into `results/NAME/result.json` and prints
    one summary line. Keep the app in the foreground with the screen on: the runner disables the
    idle timer, but iOS kills a background process using 80% CPU for 60 s.
+   `SNIP36_CAPTURE=balance` starts from a recorded transaction instead of a PIE (`-executions N
+   -prove 0|1` in the app): the executor library makes the PIE on the device, `SNIP36_EXECUTIONS`
+   times, and `SNIP36_PROVE=0` stops there. Hashes are compared with `executor/pins.json`.
    To compare with a browser prover on the same device, `-openURL URL` makes the app hand a page
    to Safari instead of proving: `xcrun devicectl device process launch --device UDID
    --terminate-existing org.snip36.proverspike -- -openURL "https://..."`. The Safari runs in
