@@ -3,8 +3,8 @@
 Draft of the write-up for starknet-innovation/kamui#44 ("Spike: prove the login on a phone with
 the native Rust SNIP-36 prover"), step 3. Numbers from `../results/README.md`; everything below is
 reproducible with the scripts in this repository. Status 2026-12-24: Galaxy, iPad and
-iPhone 12 measured with the public STRK20 transfer fixture; a 6 GB iPhone and the real `prove_jwt`
-PIE are still pending.
+iPhone 12 measured with the public STRK20 transfer fixture. Status 2026-12-28: the same three
+measured with Kamui's `prove_jwt` too (second update below); a 6 GB iPhone is still pending.
 
 ## Setup
 
@@ -96,14 +96,23 @@ For iOS this turns the answer around: a 4 GB iPhone can make this circuit's proo
 memory to spare. What remains to know is how Safari does with the threaded module on the same
 phone, since that would need no app.
 
+## Update, 2026-12-28: Kamui's login proof on the three devices
+
+Adrien made two PIEs of a sign-in from an invented login, one per account class, with the browser
+prover's proof of each. The native library makes the same bytes on every device:
+
+| device, all cores | mainnet class | next class |
+|---|---|---|
+| iPhone 12, 4 GB, no entitlement | 60.1 s, 1.34 GB | 67.1 s, 1.34 GB |
+| iPad Air 5, 8 GB | 26.4 s, 1.79 GB | 27.6 s, 1.70 GB |
+| Galaxy S24 Ultra, 12 GB | 60.6 and 47.0 s, 2.1 to 2.2 GB | 50.8 and 49.1 s, 2.1 to 2.2 GB |
+
+The login has 3.4 times the steps of the transfer fixture and about the same peak on the phones, so the
+fixture's memory figures stand for it. That is the "done when" of step 3: Kamui's proof measured
+on real phones, accepted by the same verifier. Tables in `results/README.md`, last section.
+
 ## Open
 
-- A `prove_jwt` PIE for the phones: the fork branch `keychain-measure-pie-export` adds
-  `KAMUI_EXPORT_PIE=1` to the measuring sign-in (kamui#212; since its review the user ticks a box first and saves each
-  file with a button, Sepolia only, tests pass), and both phone apps take a PIE pushed from the Mac (validated on the Galaxy and the iPad with the transfer fixture under another name: same proof bytes). What is left is running
-  it: on sepolia.kamui.page with both settings on for a day, or locally once the pepper service
-  allows `http://localhost:5173`. JWT and pepper stay on the measuring machine
-  (`docs/prove-jwt-pie.md`).
 - A 6 GB iPhone (12 Pro, 13 Pro, 14, 15) and an 8 GB one (15 Pro or later): `os_proc_available_memory`
   and the thread count that fits. The 4 GB iPhone 12 was out when this was written and proves since the update above.
 - Hot-phone runs on an iPhone (the iPad stayed `nominal` over five consecutive proofs) and low-battery runs; a run with two large apps in the background on Android.

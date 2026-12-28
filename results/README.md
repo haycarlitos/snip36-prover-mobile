@@ -269,7 +269,8 @@ Findings:
   (12 Pro, 13 Pro, 14, 15) is the first candidate, probably only at 1 to 2 threads; 8 GB (15 Pro,
   16, 17) should fit at all cores. Not measured yet: the 6 and 8 GB phones.
 - `prove_jwt` needs more than the transfer fixture (3.69 GB in Chrome on the Pixel 7a), so the
-  4 GB verdict holds for Kamui's login with margin.
+  4 GB verdict holds for Kamui's login with margin. (Superseded: with packed traces the iPhone 12
+  makes the login proof too, see the last section.)
 
 - The iPad footprint is 0.6 to 0.9 GB above the Android resident size for the same proof and
   pool. Part of it is accounting (phys_footprint counts compressed and IOKit-mapped pages that
@@ -467,3 +468,45 @@ runs to the phone's 30 s screen timeout (a native run in Doze took 68 s) and is 
 | iPhone 12, 4 GB | 46 to 49 s, 1.3 GB | no proof: Safari drops the page at 1.55 to 1.8 GB |
 | iPad Air 5, 8 GB | 24.5 s, 1.6 to 1.7 GB | Safari 26.5: 45 to 49 s, 1.75 GB |
 | Galaxy S24 Ultra, 12 GB | 41 to 44 s, 2.16 GB | Chrome 159: 55 to 60 s, 1.7 GB |
+
+## Kamui's own login proof, `prove_jwt` (all three devices, 2026-12-28)
+
+Two PIEs of a Kamui sign-in made by Adrien from an invented login, pepper and test key, each with
+the proof the browser prover makes from it (`threaded-prover.wasm` v2.2.0). `mainnet` runs the
+account class live on mainnet (`0x3d42ef38...`), `next` the published next class
+(`0x706fed1f...`). The PIE files are not in this repository; every `result.json` has the PIE's
+sha256.
+
+| PIE | steps | PIE sha256 | reference proof sha256 |
+|---|---|---|---|
+| `strk20-transfer`, for comparison | 294,915 | `2991773f...` | `d351c50e...` |
+| `kamui-login-mainnet-class` | 1,010,381 | `7a8ea4fa...` | `d2d2660e...` |
+| `kamui-login-next-class` | 1,037,837 | `03384c7d...` | `775ddfa1...` |
+
+The measurement apps with packed traces, pushed PIE, screen on. The Android app has the `.so` of
+release v0.2.0. **Every finished proof is byte-identical to the browser's reference** and verifies
+on the device.
+
+| device | threads | mainnet class | next class |
+|---|---|---|---|
+| iPhone 12, 4 GB, iOS 27.3.1, no entitlement (2.18 GB available) | all (6) | 60.1 s, 1.34 GB | 67.1 s, 1.34 GB |
+| same | 1 | 144.9 s, 1.32 GB | 153.6 s, 1.24 GB |
+| iPad Air 5, 8 GB, iPadOS 26.5 | all (8) | 26.4 s, 1.79 GB | 27.6 s, 1.70 GB |
+| same | 1 | 104.5 s, 1.63 GB | 110.4 s, 1.66 GB |
+| Galaxy S24 Ultra, 12 GB, Android 17, on battery | all (8) | 60.6 and 47.0 s, 2.11 and 2.20 GB | 50.8 and 49.1 s, 2.18 and 2.13 GB |
+| Mac M3 Pro, v0.2.0 host build | all (12) | 15.4 s, 2.94 GB | 16.0 s, 2.92 GB |
+| same | 1 | 80.9 s, 2.47 GB | 85.3 s, 2.69 GB |
+| Mac M3 Pro, build before packed traces | all (12) | 14.4 s, 4.48 GB | 14.6 s, 4.47 GB |
+
+- **The login fits a 4 GB iPhone** with about 0.8 GB to spare under the default limit. It has 3.4
+  times the steps of the transfer fixture, and on the phones the peak hardly moves (1.34 against 1.3 GB on
+  the iPhone, 1.7 to 1.8 against 1.6 to 1.7 on the iPad, 2.1 to 2.2 against 2.16 on the Galaxy).
+  This corrects the reading in the killed section above, which expected the login to need more.
+- Time over the fixture: 60 to 67 s against 46 to 49 s on the iPhone, 26 to 28 against 24.5 s on
+  the iPad, 47 to 51 against 41 to 44 s on the Galaxy leaving out its first run.
+- The Galaxy's 60.6 s is the first run, right after the phone was unlocked and with 4.5 GB
+  available; the repeats were made in the opposite order. One run per cell elsewhere.
+- A first one-thread try on the iPhone was discarded: the app was suspended partway (109 one-second
+  samples in 280 s, then none), so it says nothing about the prover.
+- The iPhone was at thermal state `serious` after each of the two one-thread runs and `nominal`
+  after the all-core ones.
