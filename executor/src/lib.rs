@@ -17,14 +17,15 @@ uniffi::setup_scaffolding!();
 use std::sync::Once;
 use std::time::Instant;
 
-use browser_virtual_os::{execute_hints, public_execution::create_public_hints};
+use browser_virtual_os::{
+    execute_hints,
+    public_execution::{create_public_hints, take_missing_read},
+};
 
 const THREAD_NAME: &str = "snip36-executor";
 /// Sierra compilation and the VM recurse deeply; iOS gives secondary threads 512 KiB. Untouched
 /// stack pages cost no memory.
 const STACK_BYTES: usize = 64 << 20;
-/// How the executor's state reader reports a value it was not given.
-const STATE_MISS: &str = "BROWSER_STATE_MISS:";
 
 /// A value the execution needs and the inputs do not have. Felts are 0x-prefixed hex.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, uniffi::Enum)]
@@ -103,8 +104,8 @@ pub fn executor_version() -> String {
 fn run(proof: &[u8], classes: &[u8], request: &[u8]) -> Result<Execution, ExecutorError> {
     let started = Instant::now();
     let hints = {
-        let (hints, _report) =
-            create_public_hints(proof, classes, request).map_err(|e| classify(e.as_ref()))?;
+        let (hints, _report) = create_public_hints(proof, classes, request)
+            .map_err(|e| classify(e.as_ref(), take_missing_read()))?;
         serde_json::to_vec(&hints).map_err(|_| ExecutorError::VirtualOs)?
     };
     let preexecute_ms = started.elapsed().as_millis() as u64;
@@ -120,25 +121,21 @@ fn run(proof: &[u8], classes: &[u8], request: &[u8]) -> Result<Execution, Execut
     })
 }
 
-/// Maps the executor's boxed error to ours, dropping its text.
-fn classify(error: &(dyn std::error::Error + 'static)) -> ExecutorError {
-    let text = error.to_string();
-    if let Some(read) = missing_read(&text) {
+/// Maps the executor's boxed error to ours, dropping its text. `missing` is what the state reader
+/// recorded on this thread. The text names it too, but contracts write part of that text.
+fn classify(error: &(dyn std::error::Error + 'static), missing: Option<String>) -> ExecutorError {
+    if let Some(read) = missing.and_then(|json| serde_json::from_str(&json).ok()) {
         ExecutorError::MissingState { read }
     } else if error.is::<serde_json::Error>() {
         ExecutorError::InvalidInput
-    } else if text.starts_with("Public virtual invocation reverted:") {
+    } else if error
+        .to_string()
+        .starts_with("Public virtual invocation reverted:")
+    {
         ExecutorError::Reverted
     } else {
         ExecutorError::Rejected
     }
-}
-
-/// The state read named in an error, which wraps it in the errors of the calls it happened in.
-fn missing_read(text: &str) -> Option<StateRead> {
-    let json = &text[text.find(STATE_MISS)? + STATE_MISS.len()..];
-    let end = json.find('}')? + 1;
-    serde_json::from_str(&json[..end]).ok()
 }
 
 /// The default panic hook prints the panic message, which can quote the inputs. Panics of the
@@ -159,21 +156,31 @@ fn silence_own_panics() {
 mod tests {
     use super::*;
 
+    const READ: &str = r#"{"address":"0x1","key":"0x2","kind":"storage"}"#;
+
     #[test]
-    fn finds_the_missing_read_inside_a_wrapped_error() {
-        let text = "Error in the called contract (0x1):\nFailed to read from state: \
-                    BROWSER_STATE_MISS:{\"address\":\"0x1\",\"key\":\"0x2\",\"kind\":\"storage\"}.\nmore";
+    fn a_recorded_read_is_missing_state() {
+        let error = std::io::Error::other("Failed to read from state");
         assert_eq!(
-            missing_read(text),
-            Some(StateRead::Storage {
-                address: "0x1".into(),
-                key: "0x2".into()
-            })
+            classify(&error, Some(READ.into())),
+            ExecutorError::MissingState {
+                read: StateRead::Storage {
+                    address: "0x1".into(),
+                    key: "0x2".into()
+                }
+            }
         );
-        assert_eq!(missing_read("reverted"), None);
+    }
+
+    #[test]
+    fn a_contract_cannot_fake_a_missing_read() {
+        let forged = format!("BROWSER_STATE_MISS:{READ}");
+        let reverted =
+            std::io::Error::other(format!("Public virtual invocation reverted: {forged}"));
+        assert_eq!(classify(&reverted, None), ExecutorError::Reverted);
         assert_eq!(
-            missing_read("BROWSER_STATE_MISS:{\"kind\":\"other\"}"),
-            None
+            classify(&std::io::Error::other(forged), None),
+            ExecutorError::Rejected
         );
     }
 }

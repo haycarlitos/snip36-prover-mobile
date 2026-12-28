@@ -5,8 +5,7 @@
 
 Writes OUT_DIR/{proof_input,class_input,request}.json, the three inputs of execute(), and
 OUT_DIR/NAME.capture.json, one object with the same three documents as strings, so an app hands
-them over without parsing or re-encoding them. Prints the expected PIE hash and, when pinned, the
-proof hash.
+them over without parsing or re-encoding them. Prints the expected PIE and proof hashes.
 """
 import json
 import pathlib
@@ -24,4 +23,4 @@ for key, app_key in (("proof_input", "proofInput"), ("class_input", "classInput"
     parts[app_key] = json.dumps(capture[key], separators=(",", ":"))
     (out / f"{key}.json").write_text(parts[app_key])
 (out / f"{name}.capture.json").write_text(json.dumps(parts))
-print(pins[name]["pie_sha256"], pins[name].get("proof_sha256", ""))
+print(pins[name]["pie_sha256"], pins[name]["proof_sha256"])

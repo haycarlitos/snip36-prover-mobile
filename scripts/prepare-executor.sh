@@ -38,12 +38,14 @@ fi
 [ "$(pin "$wasm/pins.json" "['program_hash']")" = "$PROGRAM_HASH" ] || { echo "the browser executor pins another virtual OS than executor/pins.json" >&2; exit 1; }
 
 # The Cairo 0 compiler, as the browser executor's build.sh installs it: checksum-pinned source,
-# pinned dependencies, then its own check. The marker is written last.
+# pinned dependencies, then its own check. The marker is written last; without it, or when its
+# interpreter is gone (a restored CI cache, an upgraded Python), the environment is made again.
 venv="$wasm/build/compiler-venv"
-if [ ! -f "$venv/.ready" ]; then
+if [ ! -f "$venv/.ready" ] || ! "$venv/bin/python" -c '' 2>/dev/null; then
   "$PYTHON310" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 10) else 1)' || { echo "PYTHON310=$PYTHON310 is not Python 3.10" >&2; exit 1; }
+  rm -rf "$venv"
   (cd "$wasm" && python3 scripts/prepare-compiler.py
-    [ -d build/compiler-venv ] || "$PYTHON310" -m venv build/compiler-venv
+    "$PYTHON310" -m venv build/compiler-venv
     build/compiler-venv/bin/pip install -q --disable-pip-version-check --no-deps build/compiler-source/cairo-lang-0.14.3a3
     build/compiler-venv/bin/pip install -q --disable-pip-version-check -r patches/executor/python-requirements.txt
     build/compiler-venv/bin/pip check)
@@ -52,8 +54,7 @@ fi
 "$venv/bin/python" "$wasm/scripts/check-compiler.py"
 
 src="$BUILD/sequencer"
-# What the tree must have been built from: the pins, the local patches and this script.
-STAMP="$(cat "$ROOT/executor/pins.json" "$ROOT"/patches/sequencer/*.patch "$0" <(echo "$WASM_REV") | shasum -a 256 | cut -d' ' -f1)"
+STAMP="$("$ROOT/scripts/executor-stamp.sh")"
 if [ -d "$src" ]; then
   [ "$(cat "$src/.snip36-patched" 2>/dev/null)" = "$STAMP" ] || { echo "$src does not match the current pins and patches; delete the directory and run again" >&2; exit 1; }
   echo "$src already patched from the current pins and patches"

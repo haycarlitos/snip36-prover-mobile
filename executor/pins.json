@@ -14,11 +14,13 @@
     },
     "heads": {
       "file": "coinflip/heads.json",
-      "pie_sha256": "b1f45fdd39f26fa25dde218fed754bd4e9088e06ac5ac95b6b19e339013ce58c"
+      "pie_sha256": "b1f45fdd39f26fa25dde218fed754bd4e9088e06ac5ac95b6b19e339013ce58c",
+      "proof_sha256": "bdf43dcff941e0565019b3144fdbb67b06a7b789b9ee5c426339bf6cad278815"
     },
     "tails": {
       "file": "coinflip/tails.json",
-      "pie_sha256": "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b"
+      "pie_sha256": "8a120a0c7594a55f05acffa433e612708fa2e5509ab1d5749c36fc3ec61e9b8b",
+      "proof_sha256": "3e75642780e8634fa851e3a0627f16dfee5dffe0eab2d0ba1a99fb3007358525"
     }
   }
 }

@@ -150,7 +150,7 @@ never call it from the main thread.
 | `android/ProverSpike`, `ios/ProverSpike` | the measurement apps (Compose with a foreground service; SwiftUI with per-second `progress.json`) |
 | `spike/spike_phone.rs` | the measurement binary: counting allocator, RSS sampling, large-stack proving thread |
 | `patches/proving/` | the two patches and the measurements that justify them |
-| `patches/sequencer/` | three patches that build the browser's executor natively |
+| `patches/sequencer/` | four patches that build the browser's executor natively |
 | `tests/` | Kotlin and Swift smoke tests, the Android C load check |
 | `tools/memhog` | a touched-memory hog for pressure runs |
 | `docs/` | the measurement protocol, the kamui#44 write-up, the `prove_jwt` PIE route |

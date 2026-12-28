@@ -523,8 +523,8 @@ on the device.
 
 The executor library (`docs/executor.md`) inside the same measurement apps. The inputs are the
 three transactions `snip-36-prover-wasm` recorded on Sepolia, with their state. No network is used on the
-device. Every PIE is byte for byte the browser executor's and every proof of `balance` the browser
-prover's (`96a2e7bd...`), verified on the device. Prover v0.2.0 (packed traces), all cores.
+device. Every PIE is byte for byte the browser executor's and every proof the browser prover's
+(`96a2e7bd...` for `balance`), verified on the device. Prover v0.2.0 (packed traces), all cores.
 
 The executor alone, three runs in one process:
 
@@ -542,6 +542,11 @@ the executor. The time is execution plus proof:
 | iPhone 12, iOS 27.3.1 | 43.8 and 52.4 | 1.34 and 1.34 | 48.9 and 53.8 | 1.31 and 1.38 |
 | iPad Air 5, iPadOS 26.5 | 23.7 and 27.6 | 1.62 and 1.61 | 24.2 and 31.2 | 1.69 and 1.68 |
 | Galaxy S24 Ultra, Android 17 | 38.1 and 38.3 | 2.17 and 2.20 | 35.6 and 38.2 | 2.13 and 2.15 |
+
+One more run each with `heads`, after the fixes of the code review (`*-tx-to-proof-heads`), proof
+`bdf43dcf...` as in the browser: 47.9 s and 1.37 GB on the iPhone, 25.5 s and 1.67 GB on the iPad,
+46.3 s and 2.11 GB on the Galaxy, which was dozing. The runs above used the build before them; the
+fixes touch error handling only.
 
 Readings:
 

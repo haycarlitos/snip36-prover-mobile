@@ -13,7 +13,10 @@ root = pathlib.Path(__file__).resolve().parent.parent
 r = json.load(open(sys.argv[1]))
 runs = r.get("executions")
 if not runs:
-    sys.exit(1 if r.get("error") and "executions" in r else 3)
+    if "executions" not in r:
+        sys.exit(3)
+    print(f'{r["fixture"]}: FAILED before any PIE was made: {r.get("error")}')
+    sys.exit(1)
 name = r["fixture"].removesuffix(".capture.json")
 pin = json.loads((root / "executor/pins.json").read_text())["captures"][name]
 ok = True
@@ -29,8 +32,8 @@ if r.get("error"):
     ok = False
     print(f'{name}: FAILED: {r["error"]}')
 elif sha:
-    same = sha == pin.get("proof_sha256")
+    same = sha == pin["proof_sha256"]
     ok &= same
     print(f'{name}: proved in {ms / 1000:.1f} s, process peak {peak / 1e9:.2f} GB, verified, '
-          f'proof {"identical" if same else "DIFFERS or not pinned"}')
+          f'proof {"identical" if same else "DIFFERS"}')
 sys.exit(0 if ok else 1)

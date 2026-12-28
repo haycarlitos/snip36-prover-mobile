@@ -14,6 +14,10 @@ Applied by `scripts/prepare-executor.sh`, in order, on the `starkware-libs/seque
   build embeds them gzipped, without the build machine's paths, and unpacks them on first use;
   this patch does the same on every target. It also builds `browser_virtual_os` as a plain Rust library: its own dynamic library is
   only for Wasm.
+- `0004-missing-read-channel.patch`: the state reader reports a value it was not given inside its
+  error text, which also carries the panic messages of the contracts that ran. A contract could
+  write such a report itself. The patch records the missing read in a thread local too, and the
+  library takes it from there.
 
 The PIEs do not change: the three recorded captures give the SHA-256 the browser got
 (`executor/pins.json`, checked by `executor/tests/captures.rs`).
