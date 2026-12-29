@@ -46,7 +46,17 @@ ensure_device() {
 }
 [ -z "${SNIP36_PIE:-}" ] || [ -z "${SNIP36_CAPTURE:-}" ] || { echo "set SNIP36_PIE or SNIP36_CAPTURE, not both" >&2; exit 1; }
 ensure_device
-mkdir -p "$OUT/raw"
+mkdir -p "$OUT/raw"; rm -f "$OUT/result.json"
+# Removes the PIE or capture this script pushed, however it ends: a PIE would shadow the bundled
+# fixture in later runs, and a private capture holds a viewing key.
+STAGE="$(mktemp -d)"; PUSHED=""
+cleanup() {
+  rm -rf "$STAGE"
+  [ -n "$PUSHED" ] || return 0
+  adb shell "rm -f '$PUSHED'" >/dev/null 2>&1 || { ensure_device && adb shell "rm -f '$PUSHED'" >/dev/null 2>&1; } ||
+    echo "warning: $PUSHED is still on the phone; delete it" >&2
+}
+trap cleanup EXIT; trap 'exit 130' INT TERM
 # Updating the app while it is on screen makes the system relaunch it, without our arguments, right
 # after this script starts it: the run then waits for a proof nobody asked for.
 adb shell am force-stop "$PKG"
@@ -57,15 +67,16 @@ adb shell "rm -f $DEVDIR/result-*.json" 2>/dev/null || true
 if [ -n "${SNIP36_PIE:-}" ]; then
   [ -f "$SNIP36_PIE" ] || { echo "SNIP36_PIE=$SNIP36_PIE is not a file" >&2; exit 1; }
   adb shell "mkdir -p $DEVDIR" >/dev/null 2>&1 || true
+  PUSHED="$DEVDIR/$FIXTURE"
   adb push "$SNIP36_PIE" "$DEVDIR/$FIXTURE" >/dev/null
   echo "pushed $(basename "$SNIP36_PIE") as $FIXTURE"
 fi
 EXECUTIONS=0
 if [ -n "${SNIP36_CAPTURE:-}" ]; then
   EXECUTIONS="${SNIP36_EXECUTIONS:-1}"; FIXTURE="$SNIP36_CAPTURE.capture.json"
-  STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
   python3 -I "$ROOT/scripts/split-capture.py" "$SNIP36_CAPTURE" "$STAGE" >/dev/null
   adb shell "mkdir -p $DEVDIR" >/dev/null 2>&1 || true
+  PUSHED="$DEVDIR/$FIXTURE"
   adb push "$STAGE/$FIXTURE" "$DEVDIR/$FIXTURE" >/dev/null
 fi
 adb shell "dumpsys battery | grep -m1 ' level'; dumpsys battery | grep -m1 ' temperature'; dumpsys power | grep -m1 'mWakefulness='; getprop ro.product.model; getprop ro.build.version.release" > "$OUT/device.txt"
@@ -79,8 +90,6 @@ echo "proof started in app ($THREADS threads, exact $EXACT, $FIXTURE); waiting f
 # System-wide samples while it runs, like the shell spike: MemAvailable, the app's oom_score_adj,
 # the prime core's clock, thermal status, and whether lmkd killed anything.
 : > "$OUT/raw/system-samples.txt"
-# Removes a PIE or capture pushed by this script so it does not shadow the bundled fixture in later runs.
-cleanup_pie() { [ -n "${SNIP36_PIE:-}${SNIP36_CAPTURE:-}" ] && adb shell "rm -f $DEVDIR/$FIXTURE" >/dev/null 2>&1 || true; }
 for _ in $(seq 1 400); do
   # A Wi-Fi debugging drop must not read as the app dying: reconnect before concluding anything.
   adb get-state >/dev/null 2>&1 || ensure_device || true
@@ -96,7 +105,6 @@ for _ in $(seq 1 400); do
 done
 ensure_device || true
 if ! adb shell "ls $DEVDIR/result-*.json" >/dev/null 2>&1; then
-  cleanup_pie
   echo "no result after the wait: the process may have been killed" >&2
   adb shell "pidof $PKG || echo 'process gone'" >&2
   adb logcat -d -s lmkd ActivityManager:I 2>/dev/null | grep -i "kill\|$PKG" | tail -20 > "$OUT/raw/logcat-kill.txt" || true
@@ -104,7 +112,6 @@ if ! adb shell "ls $DEVDIR/result-*.json" >/dev/null 2>&1; then
 fi
 ensure_device
 adb pull "$(adb shell "ls $DEVDIR/result-*.json" | tr -d '\r' | head -1)" "$OUT/result.json" >/dev/null
-cleanup_pie
 adb logcat -d -s lmkd:V 2>/dev/null | tail -20 > "$OUT/raw/lmkd.txt" || true
 python3 -I "$ROOT/scripts/check-executions.py" "$OUT/result.json" && { echo "saved $OUT"; exit 0; } || [ $? -eq 3 ] || exit 5
 python3 - "$OUT/result.json" <<'PY'

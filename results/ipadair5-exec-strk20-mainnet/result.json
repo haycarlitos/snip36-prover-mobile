@@ -1,0 +1,86 @@
+{
+  "availableAtStart" : 8578660736,
+  "device" : "iPad iPad13,16",
+  "exactPool" : true,
+  "executions" : [
+    {
+      "footprintPeak" : 150751680,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 2397170,
+      "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "preexecuteMs" : 375,
+      "virtualOsMs" : 544,
+      "wallMs" : 924
+    },
+    {
+      "footprintPeak" : 182782528,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 2397170,
+      "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "preexecuteMs" : 346,
+      "virtualOsMs" : 474,
+      "wallMs" : 825
+    },
+    {
+      "footprintPeak" : 203934272,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 2397170,
+      "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "preexecuteMs" : 355,
+      "virtualOsMs" : 495,
+      "wallMs" : 854
+    }
+  ],
+  "fixture" : "strk20-mainnet",
+  "footprintPeak" : 203934272,
+  "headerHex" : "",
+  "launchArguments" : [
+    "-autostart",
+    "1",
+    "-threads",
+    "0",
+    "-exact",
+    "1",
+    "-fixture",
+    "strk20-mainnet",
+    "-consumePie",
+    "1",
+    "-executions",
+    "3",
+    "-prove",
+    "0"
+  ],
+  "library" : "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "physicalMemory" : 8015495168,
+  "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+  "pieSource" : "documents",
+  "pieSteps" : 0,
+  "precomputesMs" : 0,
+  "proofLen" : 0,
+  "proofSha256" : "",
+  "proveMs" : 0,
+  "samples" : [
+    {
+      "available" : 8438576640,
+      "footprint" : 151357952,
+      "t" : 1.0007460117340088,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 8407168448,
+      "footprint" : 182766144,
+      "t" : 2.0011990070343018,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 8429696576,
+      "footprint" : 160238016,
+      "t" : 2.6170159578323364,
+      "thermal" : "nominal"
+    }
+  ],
+  "system" : "iPadOS 26.5",
+  "thermalAtEnd" : "nominal",
+  "threads" : 0,
+  "verifyMs" : 0
+}

@@ -52,7 +52,8 @@ viewing key. The PIE deserves the same care as the transaction: it contains the 
 - One Invoke V3 per call. No L3.
 - The library reads no state itself. The JavaScript that fetches it with few round trips
   (`snip-36-prover-wasm`, `web/`; Kamui's `keychain/`) has no counterpart here yet.
-- Upstream marks mainnet as not validated for this executor. Nothing here changes that.
+- Upstream marks mainnet as not validated for this executor. One STRK20 transfer executed and proved
+  with these libraries was accepted by mainnet (`results/README.md`); that is the only one.
 - STRK20 deposits into StarkWare's shared pool need a screening attestation from a service, so
   only transfers and withdrawals can be proved entirely on the phone.
 - Not reviewed, not audited.
@@ -83,6 +84,10 @@ scripts/build-ios-executor.sh                          # out/ios-executor
 scripts/smoke-executor.sh swift                        # capture to verified proof on the Mac
 scripts/smoke-executor.sh kotlin
 ```
+
+`tools/strk20-capture` records transactions of the STRK20 pool. They hold a viewing key, so they stay
+outside the repository; with `SNIP36_PRIVATE_CAPTURES` set to their directory the tests and the apps
+use them too.
 
 Python 3.10 and the Cairo 0 compiler are needed only to build: they compile the virtual OS program
 that the library embeds.
