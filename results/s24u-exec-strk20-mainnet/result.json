@@ -1,0 +1,105 @@
+{
+  "variant": "app",
+  "fixture": "strk20-mainnet.capture.json",
+  "pie_source": "files",
+  "pie_sha256": "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+  "device": "samsung SM-S928B (e3q)",
+  "android": "17 (SDK 37)",
+  "library": "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "threads": 0,
+  "exact_pool": true,
+  "total_mem": 11622989824,
+  "avail_at_start": 5497868288,
+  "avail_at_end": 5295841280,
+  "lmk_threshold": 591396864,
+  "memory_class_mb": 256,
+  "large_memory_class_mb": 512,
+  "lib_available_memory_at_end": 5295841280,
+  "pie_steps": 0,
+  "precomputes_ms": 0,
+  "prove_ms": 0,
+  "verify_ms": 0,
+  "proof_len": 0,
+  "proof_sha256": "",
+  "header": "",
+  "stock_hash": false,
+  "vm_hwm": 464412672,
+  "thermal_at_end": 2,
+  "wall_ms": 4096,
+  "executions": [
+    {
+      "library": "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieSha256": "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "pieBytes": 2397170,
+      "preexecuteMs": 561,
+      "virtualOsMs": 664,
+      "wallMs": 1242,
+      "footprintPeak": 430735360
+    },
+    {
+      "library": "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieSha256": "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "pieBytes": 2397170,
+      "preexecuteMs": 556,
+      "virtualOsMs": 674,
+      "wallMs": 1240,
+      "footprintPeak": 464412672
+    },
+    {
+      "library": "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieSha256": "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "pieBytes": 2397170,
+      "preexecuteMs": 812,
+      "virtualOsMs": 738,
+      "wallMs": 1564,
+      "footprintPeak": 464412672
+    }
+  ],
+  "samples": [
+    {
+      "t": 0.017761823,
+      "rss": 140779520,
+      "hwm": 140779520,
+      "avail": 5483229184,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 1.02005901,
+      "rss": 427524096,
+      "hwm": 427524096,
+      "avail": 5278625792,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 2.022154374,
+      "rss": 415227904,
+      "hwm": 464412672,
+      "avail": 5277044736,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 3.024044113,
+      "rss": 400994304,
+      "hwm": 464412672,
+      "avail": 5281820672,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    },
+    {
+      "t": 4.027159217,
+      "rss": 384983040,
+      "hwm": 464412672,
+      "avail": 5290115072,
+      "low": false,
+      "thermal": 2,
+      "oom_adj": 0
+    }
+  ]
+}

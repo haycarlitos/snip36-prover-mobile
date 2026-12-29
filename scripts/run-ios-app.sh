@@ -24,8 +24,20 @@ NAME="${1:?usage: $0 NAME [THREADS] [EXACT] [FIXTURE]}"; THREADS="${2:-0}"; EXAC
 BUNDLE=org.snip36.proverspike
 DEV="${SNIP36_IOS_DEVICE:-$(xcrun devicectl list devices --hide-headers 2>/dev/null | awk '{print $(NF-2)}' | grep -E '^[0-9A-F]{8}-' | head -1)}"
 [ -n "$DEV" ] || { echo "no device: set SNIP36_IOS_DEVICE" >&2; exit 1; }
-OUT="$ROOT/results/$NAME"; mkdir -p "$OUT/raw"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+OUT="$ROOT/results/$NAME"; mkdir -p "$OUT/raw"; rm -f "$OUT/result.json"
+TMP="$(mktemp -d)"; COPIED=0
+# The app deletes the capture once it has read it. If this ends without a result (a locked phone, a
+# lost connection) it may not have, and a private capture holds a viewing key: blank the copy.
+cleanup() {
+  if [ "$COPIED" = 1 ]; then
+    echo '{}' > "$TMP/blank.json"
+    xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier "$BUNDLE" \
+      --source "$TMP/blank.json" --destination "Documents/$FIXTURE.capture.json" >/dev/null 2>&1 ||
+      echo "warning: Documents/$FIXTURE.capture.json may still be on the device; delete the app" >&2
+  fi
+  rm -rf "$TMP"
+}
+trap cleanup EXIT; trap 'exit 130' INT TERM
 
 # The app deletes old result-*.json when it autostarts; the listing below is a second guard
 # (it may fail transiently, which is why the app's own cleanup is the one that counts).
@@ -49,6 +61,7 @@ EXECUTIONS=0
 if [ -n "${SNIP36_CAPTURE:-}" ]; then
   EXECUTIONS="${SNIP36_EXECUTIONS:-1}"; FIXTURE="$SNIP36_CAPTURE"
   python3 -I "$ROOT/scripts/split-capture.py" "$SNIP36_CAPTURE" "$TMP/stage" >/dev/null
+  COPIED=1
   xcrun devicectl device copy to --device "$DEV" --domain-type appDataContainer --domain-identifier "$BUNDLE" \
     --source "$TMP/stage/$FIXTURE.capture.json" --destination "Documents/$FIXTURE.capture.json" >/dev/null
 fi
@@ -67,7 +80,7 @@ for _ in $(seq 1 $(( ${SNIP36_TIMEOUT_S:-600} / 5 ))); do
   after=$(find "$TMP/after" -name 'result-*.json' 2>/dev/null | xargs -n1 basename 2>/dev/null | sort || true)
   new=$(comm -13 <(printf '%s\n' "$before") <(printf '%s\n' "$after") | grep . | tail -1 || true)
   if [ -n "$new" ]; then
-    cp "$TMP/after/$new" "$OUT/result.json"
+    cp "$TMP/after/$new" "$OUT/result.json"; COPIED=0
     break
   fi
   # devicectl fails transiently now and then: only two consecutive successful listings without

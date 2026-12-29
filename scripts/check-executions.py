@@ -6,6 +6,7 @@
 Exit 0: every hash is the pinned one. 1: a hash differs or the run failed. 3: not a capture run.
 """
 import json
+import os
 import pathlib
 import sys
 
@@ -18,7 +19,10 @@ if not runs:
     print(f'{r["fixture"]}: FAILED before any PIE was made: {r.get("error")}')
     sys.exit(1)
 name = r["fixture"].removesuffix(".capture.json")
-pin = json.loads((root / "executor/pins.json").read_text())["captures"][name]
+pins = json.loads((root / "executor/pins.json").read_text())["captures"]
+if private := os.environ.get("SNIP36_PRIVATE_CAPTURES"):  # see split-capture.py
+    pins |= json.loads((pathlib.Path(private) / "pins.json").read_text())
+pin = pins[name]
 ok = True
 for e in runs:
     same = e["pieSha256"] == pin["pie_sha256"]

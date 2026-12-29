@@ -25,8 +25,11 @@ fn capture(name: &str) -> Capture {
     let pins = pins();
     let dir = pins["captures"]["path"].as_str().unwrap();
     let file = pins["captures"][name]["file"].as_str().unwrap();
-    let mut all: Value =
-        serde_json::from_slice(&fs::read(root().join(dir).join(file)).unwrap()).unwrap();
+    read(root().join(dir).join(file))
+}
+
+fn read(file: PathBuf) -> Capture {
+    let mut all: Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
     Capture {
         proof_input: all["proof_input"].take(),
         class_input: all["class_input"].take(),
@@ -140,4 +143,96 @@ fn errors_quote_nothing_from_the_transaction() {
     let e = error(&c);
     let shown = format!("{e} {e:?}");
     assert!(!shown.contains(&SECRET[2..]), "{shown}");
+}
+
+/// Captures of the STRK20 pool on mainnet (tools/strk20-capture) hold a viewing key, so they are
+/// never published: these tests run where SNIP36_PRIVATE_CAPTURES names their directory.
+fn private_captures() -> Vec<(Capture, String)> {
+    let Some(dir) = std::env::var_os("SNIP36_PRIVATE_CAPTURES").map(PathBuf::from) else {
+        eprintln!("SNIP36_PRIVATE_CAPTURES is not set: nothing tested");
+        return vec![];
+    };
+    let pins: Value = serde_json::from_slice(&fs::read(dir.join("pins.json")).unwrap()).unwrap();
+    let pins = pins.as_object().unwrap();
+    assert!(!pins.is_empty());
+    pins.values()
+        .map(|pin| {
+            let sha = pin["pie_sha256"].as_str().unwrap();
+            (read(dir.join(pin["file"].as_str().unwrap())), sha.into())
+        })
+        .collect()
+}
+
+/// The pool's `__execute__` of one call: [1, pool, selector, length, user, viewing key, ...].
+const VIEWING_KEY: usize = 5;
+
+fn assert_hides_the_viewing_key(c: &Capture, e: &ExecutorError) {
+    let key = c.request["transaction"]["calldata"][VIEWING_KEY]
+        .as_str()
+        .unwrap();
+    assert!(key.len() > 50, "not a viewing key");
+    assert!(!format!("{e} {e:?}").contains(&key[2..]));
+}
+
+#[test]
+fn private_captures_give_the_browser_pie() {
+    for (c, sha) in private_captures() {
+        let done = run(&c).unwrap();
+        assert_eq!(sha, format!("{:x}", Sha256::digest(&done.pie_zip)));
+    }
+}
+
+#[test]
+fn private_captures_with_a_wrong_signature_fail() {
+    for (mut c, _) in private_captures() {
+        c.request["transaction"]["signature"] = json!(["0x1", "0x2"]);
+        let e = error(&c);
+        assert!(
+            matches!(e, ExecutorError::Rejected | ExecutorError::Reverted),
+            "{e:?}"
+        );
+        assert_hides_the_viewing_key(&c, &e);
+    }
+}
+
+#[test]
+fn private_captures_with_changed_state_are_rejected() {
+    // What a node would do to show a note that is not there.
+    for (mut c, _) in private_captures() {
+        let reads = c.proof_input["storage_reads"].as_array_mut().unwrap();
+        reads.last_mut().unwrap()["value"] = json!("0x1234");
+        let e = error(&c);
+        assert_eq!(e, ExecutorError::Rejected);
+        assert_hides_the_viewing_key(&c, &e);
+    }
+}
+
+#[test]
+fn private_captures_without_a_read_name_it() {
+    for (mut c, _) in private_captures() {
+        let reads = c.proof_input["storage_reads"].as_array_mut().unwrap();
+        let gone = reads.pop().unwrap();
+        // The reads and the query that proves them must agree, or the inputs are rejected first.
+        let queries = c.proof_input["query"]["contracts_storage_keys"]
+            .as_array_mut()
+            .unwrap();
+        for query in queries {
+            if query["contract_address"] == gone["address"] {
+                let keys = query["storage_keys"].as_array_mut().unwrap();
+                keys.retain(|key| *key != gone["key"]);
+            }
+        }
+        let e = error(&c);
+        let ExecutorError::MissingState {
+            read: StateRead::Storage { address, key },
+        } = &e
+        else {
+            panic!("{e:?}")
+        };
+        assert_eq!(
+            (&gone["address"], &gone["key"]),
+            (&json!(address), &json!(key))
+        );
+        assert_hides_the_viewing_key(&c, &e);
+    }
 }

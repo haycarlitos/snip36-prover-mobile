@@ -1,5 +1,6 @@
-//! prove_fixture PIE_ZIP [THREADS]: proves a PIE with the library API, verifies it, prints the
-//! sha256 of the proof (to compare with pins.json) and the timings.
+//! prove_fixture PIE_ZIP [THREADS] [OUT_DIR]: proves a PIE with the library API, verifies it,
+//! prints the sha256 of the proof (to compare with pins.json) and the timings. THREADS 0: all.
+//! With OUT_DIR it also writes proof.bin and output_preimage.json, what a submission needs.
 use std::io::Write;
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -76,15 +77,29 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let pie = std::fs::read(args.get(1).expect("usage: prove_fixture PIE_ZIP [THREADS]"))
-        .expect("read PIE");
-    let threads = args.get(2).and_then(|t| t.parse().ok());
+    let pie = std::fs::read(
+        args.get(1)
+            .expect("usage: prove_fixture PIE_ZIP [THREADS] [OUT_DIR]"),
+    )
+    .expect("read PIE");
+    let threads = args
+        .get(2)
+        .and_then(|t| t.parse().ok())
+        .filter(|threads| *threads != 0);
     let opts = snip36_prover_core::ProveOptions {
         threads,
         ..Default::default()
     };
     let result = snip36_prover_core::prove_pie(&pie, &opts).expect("prove");
     snip36_prover_core::verify(&result.proof, &result.output_preimage).expect("verify");
+    if let Some(dir) = args.get(3).map(std::path::Path::new) {
+        std::fs::write(dir.join("proof.bin"), &result.proof).expect("write proof");
+        std::fs::write(
+            dir.join("output_preimage.json"),
+            format!("{:?}", result.output_preimage),
+        )
+        .expect("write preimage");
+    }
     let header: String = result.header().iter().map(|b| format!("{b:02x}")).collect();
     let mut out = std::io::stdout().lock();
     writeln!(

@@ -556,6 +556,36 @@ Readings:
   also below the 2.18 GB it had available without it in the login runs.
 - The proof times spread more between runs than the executor costs; the second iPad and iPhone runs
   started warmer (`thermalAtEnd` is `fair` in them).
-- These are small transactions, 126,000 to 165,000 steps. Kamui's login and STRK20 transfers have
-  not been executed on a phone, only proved.
+- These are small transactions, 126,000 to 165,000 steps. Kamui's login has not been executed on a
+  phone, only proved. For STRK20 see the next section.
 - The library adds 21 MB to an iOS app and 22 MB to an Android one, 9 MB compressed on both.
+
+## Transactions of the STRK20 pool on mainnet (2026-12-28)
+
+Two private transactions of StarkWare's shared pool, recorded against mainnet state with
+`tools/strk20-capture`. The captures hold a viewing key, so they are not published and CI cannot
+repeat this. The apps carry the executor of `fa59589`.
+
+- `strk20-channel`: opens a channel to another account. 340,716 steps, 13 storage reads. Not sent.
+- `strk20-mainnet`: a transfer to an account without a channel, so it opens one, spends a note and
+  creates two. 403,269 steps, 21 storage reads. **Mainnet accepted it** with the proof the native
+  library made on the Mac from the native PIE, and the recipient reads its note.
+
+PIE and proof are the same bytes in every run of a capture: `533b6aa9...` and `b5f342af...` for the
+channel, `0da3ecf8...` and `91227216...` for the transfer. So the three devices made the very proof
+that mainnet accepted. The browser made the same PIEs, and the same proof for the channel; the
+transfer was not proved in the browser.
+
+| device | capture | executor alone, three runs, ms | transaction to proof, s | peak GB |
+|---|---|---|---|---|
+| iPhone 12 | channel | 914, 808, 805 | 51.8 | 1.31 |
+| iPhone 12 | transfer | 981, 888, 887 | 46.9 and 49.6 | 1.35 and 1.36 |
+| iPad Air 5 | channel | 831, 750, 745 | 28.0 | 1.67 |
+| iPad Air 5 | transfer | 924, 825, 854 | 25.7 and 26.0 | 1.92 and 1.79 |
+| Galaxy S24 Ultra | channel | | 45.3 | 2.18 |
+| Galaxy S24 Ultra | transfer | 1242, 1240, 1564 | 44.2 and 45.0 | 2.17 and 2.17 |
+
+- The Galaxy's rows are with the screen on. Before that, dozing, the transfer took 68.5 to 81.0 s
+  and the channel 86.0 s, with the same proofs; those files were replaced.
+- The pool charged 4.5 STRK for each of the two transactions sent, the deposit and the transfer, and
+  gas was 1.26 and 1.35 STRK. Recording, executing and proving cost nothing.

@@ -57,6 +57,9 @@ Details and every result file: [`results/README.md`](results/README.md).
 | **From a transaction**, iPhone 12 | same app plus the executor library, recorded Sepolia transaction | 43.8 and 52.4 s, execution included | 1.34 and 1.34 GB | 2.45 GB available at start, with the entitlement | no |
 | From a transaction, iPad Air 5 | same | 23.7 and 27.6 s | 1.62 and 1.61 GB | | no |
 | From a transaction, Galaxy S24 Ultra | same | 38.1 and 38.3 s | 2.17 and 2.20 GB | | no |
+| **From a transaction**, iPhone 12 | same app, a STRK20 transfer on mainnet whose proof mainnet accepted | 46.9 and 49.6 s, execution included | 1.35 and 1.36 GB | 2.45 GB available at start, with the entitlement | no |
+| From a transaction, iPad Air 5 | same transfer | 25.7 and 26.0 s | 1.92 and 1.79 GB | | no |
+| From a transaction, Galaxy S24 Ultra | same transfer | 44.2 and 45.0 s | 2.17 and 2.17 GB | | no |
 | Mac M3 Pro, 18 GB (reference) | same library through the Kotlin and Swift bindings | 12.8 s and 13.1 s | | | |
 
 What the numbers say:
@@ -146,6 +149,7 @@ never call it from the main thread.
 | `crates/snip36-prover-core` | the library; `examples/prove_fixture.rs` |
 | `crates/snip36-prover-ffi` | the UniFFI surface (cdylib for Android, staticlib for iOS) and the `uniffi-bindgen` binary |
 | `executor/` | the executor library, a workspace of its own; `pins.json` with the expected PIE hashes; `examples/execute_capture.rs` |
+| `tools/strk20-capture/` | records transactions of the STRK20 pool on mainnet for the executor; what it records stays private |
 | `scripts/` | source preparation, Android and iOS library builds, JVM and Swift smoke tests, app runners, the `adb shell` spike |
 | `android/ProverSpike`, `ios/ProverSpike` | the measurement apps (Compose with a foreground service; SwiftUI with per-second `progress.json`) |
 | `spike/spike_phone.rs` | the measurement binary: counting allocator, RSS sampling, large-stack proving thread |
@@ -164,7 +168,7 @@ never call it from the main thread.
   `starknet-innovation/proving`'s release gate does.
 - Prebuilt artifacts per release (`.so`, XCFramework, bindings) once the API is frozen.
 - The executor: fetching the state a transaction reads with few round trips, as the browser
-  pipeline does; then a real login and a STRK20 transfer from transaction to proof on a phone.
+  pipeline does; then a real login from transaction to proof on a phone.
 - Where the repository should live: here for now, `starknet-innovation` if the Foundation wants it.
 
 ## Contributing and security

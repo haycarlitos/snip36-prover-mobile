@@ -1,0 +1,86 @@
+{
+  "availableAtStart" : 2451421584,
+  "device" : "iPhone iPhone13,2",
+  "exactPool" : true,
+  "executions" : [
+    {
+      "footprintPeak" : 68880200,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 2397170,
+      "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "preexecuteMs" : 401,
+      "virtualOsMs" : 573,
+      "wallMs" : 981
+    },
+    {
+      "footprintPeak" : 69322568,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 2397170,
+      "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "preexecuteMs" : 376,
+      "virtualOsMs" : 506,
+      "wallMs" : 888
+    },
+    {
+      "footprintPeak" : 69322568,
+      "library" : "snip36-executor 0.3.0-dev (sequencer 148de445)",
+      "pieBytes" : 2397170,
+      "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+      "preexecuteMs" : 376,
+      "virtualOsMs" : 505,
+      "wallMs" : 887
+    }
+  ],
+  "fixture" : "strk20-mainnet",
+  "footprintPeak" : 69322568,
+  "headerHex" : "",
+  "launchArguments" : [
+    "-autostart",
+    "1",
+    "-threads",
+    "0",
+    "-exact",
+    "1",
+    "-fixture",
+    "strk20-mainnet",
+    "-consumePie",
+    "1",
+    "-executions",
+    "3",
+    "-prove",
+    "0"
+  ],
+  "library" : "snip36-prover-mobile 0.2.0 \/ starkware-libs\/proving 9ec459a7 + low-memory v2.0.0 \/ deps-v17 + packed traces (snip-36-prover-wasm v2.3.0) + exact-pool switch",
+  "physicalMemory" : 3862691840,
+  "pieSha256" : "0da3ecf80a9c138e01220f6285e1ae4e79182240ea2383183ebc3e07cf7931b7",
+  "pieSource" : "documents",
+  "pieSteps" : 0,
+  "precomputesMs" : 0,
+  "proofLen" : 0,
+  "proofSha256" : "",
+  "proveMs" : 0,
+  "samples" : [
+    {
+      "available" : 2439084264,
+      "footprint" : 22972184,
+      "t" : 1.00075101852417,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 2436102376,
+      "footprint" : 25954072,
+      "t" : 2.0014050006866455,
+      "thermal" : "nominal"
+    },
+    {
+      "available" : 2444441856,
+      "footprint" : 17614592,
+      "t" : 2.7758220434188843,
+      "thermal" : "nominal"
+    }
+  ],
+  "system" : "iOS 27.3.1",
+  "thermalAtEnd" : "nominal",
+  "threads" : 0,
+  "verifyMs" : 0
+}
