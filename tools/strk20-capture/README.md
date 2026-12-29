@@ -24,7 +24,9 @@ git clone https://github.com/starknet-innovation/snip-36-prover-wasm build/brows
 git -C build/browser-prover checkout 364b73c
 (cd build/browser-prover && npm ci && npm run demo:build && npx playwright install chromium-headless-shell)
 
-# The two native steps
+# The two native steps. Their sources first: docs/executor.md says what these need
+scripts/prepare-sources.sh
+PYTHON310=/path/to/python3.10 scripts/prepare-executor.sh
 scripts/executor-cargo.sh build --locked --release --example execute_capture
 cargo build --locked --profile phone -p snip36-prover-core --example prove_fixture
 ```

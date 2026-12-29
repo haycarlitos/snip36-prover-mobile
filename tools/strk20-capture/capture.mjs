@@ -67,8 +67,10 @@ const commands = {
   },
 
   async fund() {
+    if (!/^\d+(\.\d{1,3})?$/.test(process.env.FUND_STRK ?? ""))
+      throw Error("FUND_STRK must be an amount with at most three decimals");
     const strk = BigInt(Math.round(Number(process.env.FUND_STRK) * 1000)) * 10n ** 15n;
-    if (strk <= 0n) throw Error("FUND_STRK must be positive");
+    if (strk === 0n) throw Error("FUND_STRK must be positive");
     const { address } = user("sender");
     await send("fund", user("funder").account, [
       transferCall(STRK, address, strk),

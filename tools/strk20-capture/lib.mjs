@@ -27,9 +27,10 @@ export const CHAIN_ID = "0x534e5f4d41494e"; // SN_MAIN
 // custom-run.mjs reads state only from the nodes it allows; the same one serves discovery.
 export const RPC = "https://api.zan.top/public/starknet-mainnet/rpc/v0_10";
 
-export const home = process.env.STRK20_HOME;
-if (!home) throw Error("STRK20_HOME must name a private directory outside the repository");
-if (!path.relative(ROOT, path.resolve(home)).startsWith(".."))
+if (!process.env.STRK20_HOME)
+  throw Error("STRK20_HOME must name a private directory outside the repository");
+export const home = path.resolve(process.env.STRK20_HOME);
+if (path.relative(ROOT, home).split(path.sep)[0] !== "..")
   throw Error("STRK20_HOME must be outside the repository: it holds keys");
 export const captures = path.join(home, "captures");
 

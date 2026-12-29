@@ -24,6 +24,7 @@ if private := os.environ.get("SNIP36_PRIVATE_CAPTURES"):
     if name in more:
         pins, folder = more, pathlib.Path(private)
 capture = json.loads((folder / pins[name]["file"]).read_text())
+os.umask(0o077)  # a capture can hold a viewing key
 out.mkdir(parents=True, exist_ok=True)
 parts = {}
 for key, app_key in (("proof_input", "proofInput"), ("class_input", "classInput"), ("request", "request")):
